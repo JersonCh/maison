@@ -62,6 +62,7 @@ export interface ProductoDetalleCompleto {
   genero: Gender;
   concentracion: string;
   tipo_comercial?: "disenador" | "arabe" | "nicho";
+  es_tester?: boolean;
   anio_lanzamiento: number | null;
   pais_origen: string | null;
   ocasion_uso: string | null;
@@ -148,6 +149,7 @@ export interface ProductoAdminItem
   pais_origen: string | null;
   ocasion_uso: string | null;
   es_destacado: boolean;
+  es_tester?: boolean;
   etiqueta_destacada?: "ninguna" | "nuevo" | "mas_vendido" | "edicion_limitada";
   activo: boolean;
   estado: "borrador" | "publicado" | "archivado";
@@ -180,6 +182,7 @@ export interface DatosFormularioProducto
   pais_origen?: string;
   ocasion_uso?: string;
   es_destacado: boolean;
+  es_tester?: boolean;
   etiqueta_destacada?: "ninguna" | "nuevo" | "mas_vendido" | "edicion_limitada";
   activo: boolean;
   fotos: string[]; // [Foto 1: Portada obligatoria, Foto 2?: Caja opcional, Foto 3?: Detalle opcional]

@@ -41,6 +41,7 @@ export async function obtenerProductosParaAdmin(
         COALESCE(p.pais_origen, m.pais_origen, 'Francia') AS pais_origen,
         p.ocasion_uso,
         p.es_destacado,
+        p.es_tester,
         p.etiqueta_destacada,
         p.estado
       FROM productos p
@@ -142,6 +143,7 @@ export async function obtenerProductosParaAdmin(
       pais_origen: p.pais_origen,
       ocasion_uso: p.ocasion_uso,
       es_destacado: Boolean(p.es_destacado),
+      es_tester: Boolean(p.es_tester),
       activo: p.estado === "publicado",
       estado: p.estado,
       ...preciosFrascos,
@@ -217,6 +219,7 @@ export async function crearNuevoProductoEnDb(
   const slugFinal = await generarSlugUnico(db, baseSlug);
   const estadoFinal = datos.activo ? "publicado" : "borrador";
   const esDestacado = datos.es_destacado ? 1 : 0;
+  const esTester = datos.es_tester ? 1 : 0;
   const etiquetaDestacada = datos.etiqueta_destacada || "ninguna";
   const tipoComercialFinal = datos.tipo_comercial || marcaFila?.tipo_comercial || "disenador";
   const paisFinal = datos.pais_origen?.trim() || marcaFila?.pais_origen || "Francia";
@@ -226,8 +229,8 @@ export async function crearNuevoProductoEnDb(
     .prepare(
       `INSERT INTO productos (
         marca_id, nombre, slug, descripcion, tipo_comercial, genero, concentracion, 
-        pais_origen, ocasion_uso, estado, es_destacado, etiqueta_destacada, publicado_en
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+        pais_origen, ocasion_uso, estado, es_destacado, es_tester, etiqueta_destacada, publicado_en
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
     )
     .bind(
       marcaIdFinal,
@@ -241,6 +244,7 @@ export async function crearNuevoProductoEnDb(
       datos.ocasion_uso?.trim() || "Ocasiones especiales y uso distinguido",
       estadoFinal,
       esDestacado,
+      esTester,
       etiquetaDestacada,
     )
     .run();
@@ -438,6 +442,7 @@ export async function actualizarProductoEnDb(
   }
   const estadoFinal = datos.activo ? "publicado" : "borrador";
   const esDestacado = datos.es_destacado ? 1 : 0;
+  const esTester = datos.es_tester ? 1 : 0;
   const etiquetaDestacada = datos.etiqueta_destacada || "ninguna";
 
   const marcaFila = await db
@@ -453,7 +458,7 @@ export async function actualizarProductoEnDb(
     .prepare(
       `UPDATE productos 
        SET marca_id = ?, nombre = ?, slug = ?, descripcion = ?, tipo_comercial = ?, genero = ?, concentracion = ?,
-           pais_origen = ?, ocasion_uso = ?, estado = ?, es_destacado = ?, etiqueta_destacada = ?, updated_at = CURRENT_TIMESTAMP
+           pais_origen = ?, ocasion_uso = ?, estado = ?, es_destacado = ?, es_tester = ?, etiqueta_destacada = ?, updated_at = CURRENT_TIMESTAMP
        WHERE id = ?`,
     )
     .bind(
@@ -468,6 +473,7 @@ export async function actualizarProductoEnDb(
       datos.ocasion_uso?.trim() || "Ocasiones especiales y uso distinguido",
       estadoFinal,
       esDestacado,
+      esTester,
       etiquetaDestacada,
       productoId,
     )

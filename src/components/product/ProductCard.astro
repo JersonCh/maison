@@ -21,6 +21,7 @@ const productUrl = `/perfumes/${product.slug}`;
     <div class="product-photo">
         {discount && <span class="sale-badge">{discount}</span>}
         {product.recent && <span class="new-badge">Nuevo</span>}
+        {product.isTester && <span class="tester-badge">Tester</span>}
         <a
             href={productUrl}
             aria-label={`Ver detalles de ${product.brand} ${product.name}`}
@@ -46,7 +47,9 @@ const productUrl = `/perfumes/${product.slug}`;
         <h3>
             <a href={productUrl}>{product.name}</a>
         </h3>
-        <p class="meta">{product.gender} · {defaultVariant.size}</p>
+        <p class="meta">
+            {product.gender}{product.concentration ? ` · ${product.concentration}` : ""} · {defaultVariant.size}
+        </p>
         <div class="price-row">
             <strong>{formatPrice(price)}</strong>
             {oldPrice && <s>{formatPrice(oldPrice)}</s>}

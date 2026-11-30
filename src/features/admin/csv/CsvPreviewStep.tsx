@@ -20,6 +20,8 @@ interface CsvPreviewStepProps {
     total: number;
     validos: number;
     duplicados: number;
+    enCatalogo?: number;
+    repetidosArchivo?: number;
     errores: number;
   };
   modoDuplicados: "omitir" | "actualizar";
@@ -189,12 +191,17 @@ export function CsvPreviewStep({
           <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
             <AlertCircleIcon size={12} color="var(--gold-deep)" />
             <span style={{ fontSize: "11px", textTransform: "uppercase", color: "var(--gold-deep)", letterSpacing: "0.08em", fontWeight: 600 }}>
-              Ya en catálogo
+              Duplicados / Existentes
             </span>
           </div>
           <div style={{ fontSize: "22px", fontWeight: 700, color: "var(--gold-deep)", marginTop: "2px" }}>
             {resumen.duplicados}
           </div>
+          {resumen.duplicados > 0 && (
+            <div style={{ fontSize: "10px", color: "var(--muted)", marginTop: "2px" }}>
+              {resumen.enCatalogo || 0} en catálogo · {resumen.repetidosArchivo || 0} en archivo
+            </div>
+          )}
         </button>
 
         <button
@@ -243,10 +250,12 @@ export function CsvPreviewStep({
             <AlertCircleIcon size={16} color="var(--gold-deep)" />
             <div>
               <strong style={{ fontSize: "13px", color: "var(--ink)", display: "block" }}>
-                Se encontraron {resumen.duplicados} fragancias que ya existen en el catálogo:
+                {resumen.enCatalogo && resumen.enCatalogo > 0
+                  ? `Se encontraron ${resumen.enCatalogo} ya registradas en catálogo y ${resumen.repetidosArchivo || 0} repetidas en el archivo:`
+                  : `Se detectaron ${resumen.duplicados} filas repetidas dentro del mismo archivo (se conservará la primera ocurrencia):`}
               </strong>
               <span style={{ fontSize: "12px", color: "var(--muted)" }}>
-                Elige qué acción tomar con los productos coincidentes.
+                Elige qué acción tomar con las fragancias que ya existen en el catálogo.
               </span>
             </div>
           </div>
@@ -271,7 +280,7 @@ export function CsvPreviewStep({
                 onChange={() => setModoDuplicados("actualizar")}
                 style={{ width: "auto", margin: 0 }}
               />
-              <span><strong>Actualizar precios</strong> (50ml, 100ml y decants)</span>
+              <span><strong>Actualizar precios</strong> (frascos y decants de los ya registrados)</span>
             </label>
           </div>
         </div>
@@ -296,6 +305,7 @@ export function CsvPreviewStep({
               <th style={{ padding: "10px 12px" }}>Marca & Fragancia</th>
               <th style={{ padding: "10px 12px", width: "90px" }}>Línea</th>
               <th style={{ padding: "10px 12px", width: "80px" }}>Género</th>
+              <th style={{ padding: "10px 12px", width: "120px" }}>Concentración</th>
               <th style={{ padding: "10px 12px", width: "130px" }}>Precios Frascos</th>
               <th style={{ padding: "10px 12px", width: "120px" }}>Decants</th>
               <th style={{ padding: "10px 12px" }}>Diagnóstico</th>
@@ -304,7 +314,7 @@ export function CsvPreviewStep({
           <tbody>
             {filasFiltradas.length === 0 ? (
               <tr>
-                <td colSpan={8} style={{ padding: "30px", textAlign: "center", color: "var(--muted)" }}>
+                <td colSpan={9} style={{ padding: "30px", textAlign: "center", color: "var(--muted)" }}>
                   No hay fragancias en este filtro.
                 </td>
               </tr>
@@ -422,6 +432,7 @@ export function CsvPreviewStep({
                       {f.linea_comercial}
                     </td>
                     <td style={{ padding: "9px 12px" }}>{f.genero}</td>
+                    <td style={{ padding: "9px 12px", color: "var(--charcoal)" }}>{f.concentracion}</td>
                     <td style={{ padding: "9px 12px" }}>
                       {TAMANOS_FRASCO_ESTANDAR.map(({ ml, field }) => {
                         const val = f[field];

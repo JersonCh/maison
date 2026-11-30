@@ -351,11 +351,86 @@
   margin: 0;
 }
 
-/* Grid de 4 columnas */
-.commercial-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+/* Carrusel rotativo (4 visibles en desktop, 2 tablet, 1 móvil) */
+.commercial-carousel-wrapper {
+  position: relative;
+}
+
+.commercial-carousel-viewport {
+  overflow: hidden;
+  padding: 6px 0 12px;
+}
+
+.commercial-grid.commercial-track {
+  --cols: 4;
+  --gap: 24px;
+  --step: 0;
+  display: flex;
+  gap: var(--gap);
+  transform: translateX(calc(var(--step) * -1 * ((100% + var(--gap)) / var(--cols))));
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.commercial-grid.commercial-track.no-transition {
+  transition: none;
+}
+
+.commercial-slide {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  min-width: 0;
+}
+
+.commercial-carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.commercial-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.commercial-nav-btn:hover {
+  background: var(--ink);
+  color: var(--gold);
+  border-color: var(--ink);
+}
+
+.commercial-nav-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.commercial-nav-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(26, 24, 22, 0.22);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.commercial-nav-dot.active {
+  width: 26px;
+  background: var(--gold-deep);
 }
 
 /* Tarjeta editorial */
@@ -544,9 +619,9 @@
 
 /* Responsivo */
 @media (max-width: 1080px) {
-  .commercial-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+  .commercial-grid.commercial-track {
+    --cols: 2;
+    --gap: 20px;
   }
   .commercial-card {
     height: 440px;
@@ -557,9 +632,12 @@
   .commercial-categories-section {
     padding: 64px 20px 72px;
   }
-  .commercial-grid {
-    grid-template-columns: 1fr;
-    gap: 18px;
+  .commercial-grid.commercial-track {
+    --cols: 1;
+    --gap: 18px;
+  }
+  .commercial-carousel-nav {
+    justify-content: center;
   }
   .commercial-card {
     height: 420px;

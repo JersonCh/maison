@@ -31,6 +31,7 @@ export interface FilaCsvProcesada extends Record<CampoPrecioFrasco, number | nul
   // Estado de validación
   esValido: boolean;
   esDuplicado: boolean;
+  duplicadoEnArchivo?: boolean;
   idProductoExistente?: number;
   marcaEsNueva: boolean;
   marcaSugerida?: string;
@@ -140,6 +141,54 @@ export function normalizarGenero(val?: unknown): Gender {
     return "Mujer";
   }
   return "Unisex";
+}
+
+/**
+ * Normaliza la concentración de una fragancia (EDP, EDT, Parfum, etc.) para uniformar comparaciones y almacenamiento.
+ */
+export function normalizarConcentracionCsv(val?: unknown): string {
+  const str = String(val || "").trim();
+  if (!str) return "Eau de Parfum";
+  const low = str.toLowerCase();
+  if (low === "edp" || low === "eau de parfum") return "Eau de Parfum";
+  if (low === "edt" || low === "eau de toilette") return "Eau de Toilette";
+  if (low === "edc" || low === "eau de cologne" || low === "cologne") return "Eau de Cologne";
+  if (low === "parfum" || low === "perfume") return "Parfum";
+  if (low === "extrait" || low === "extrait de parfum") return "Extrait de Parfum";
+  if (low === "elixir") return "Elixir";
+  if (low === "mist" || low === "body mist") return "Body Mist";
+  return str;
+}
+
+/**
+ * Devuelve una abreviatura amigable de la concentración para generar slugs SEO diferenciados.
+ */
+export function abreviarConcentracionSlug(conc?: string): string {
+  const low = String(conc || "").trim().toLowerCase();
+  if (low.includes("extrait")) return "extrait";
+  if (low.includes("elixir")) return "elixir";
+  if (low.includes("eau de parfum") || low === "edp") return "edp";
+  if (low.includes("eau de toilette") || low === "edt") return "edt";
+  if (low.includes("cologne") || low === "edc") return "edc";
+  if (low.includes("parfum")) return "parfum";
+  if (low.includes("mist")) return "mist";
+  return low.replace(/[^a-z0-9]+/g, "-").replaceAll(/(?:^-|-$)/g, "");
+}
+
+/**
+ * Construye la clave única de una fragancia considerando marca, nombre, concentración y género.
+ */
+export function construirClaveUnicaProducto(
+  marca: string,
+  nombre: string,
+  concentracion?: string,
+  genero?: string,
+): string {
+  const m = marca.trim().toLowerCase();
+  const n = nombre.trim().toLowerCase();
+  const c = normalizarConcentracionCsv(concentracion).toLowerCase();
+  const g = normalizarGenero(genero).toLowerCase();
+  return `${m}|${n}|${c}|${g}`;
 }
 
 /**
@@ -347,7 +396,7 @@ export function procesarMatrizFilas(
   // Mapa de productos existentes en la base de datos para detección de duplicados
   const mapaProductosExistentes = new Map<string, number>();
   for (const p of productosActuales) {
-    const clave = `${p.marca.trim().toLowerCase()}|${p.nombre.trim().toLowerCase()}`;
+    const clave = construirClaveUnicaProducto(p.marca, p.nombre, p.concentracion, p.genero);
     mapaProductosExistentes.set(clave, p.id);
   }
 
@@ -415,7 +464,7 @@ export function procesarMatrizFilas(
     // 2. Normalización con defaults elegantes
     const genero = normalizarGenero(generoRaw);
     const linea_comercial = normalizarLineaComercial(lineaRaw, marca);
-    const concentracion = String(concRaw).trim() || "Eau de Parfum";
+    const concentracion = normalizarConcentracionCsv(concRaw);
     const pais_origen = linea_comercial === "arabe" ? "Emiratos Árabes Unidos" : "Francia";
     const ocasion_uso = String(ocasionRaw).trim() || "Uso distinguido y reuniones ejecutivas";
 
@@ -441,14 +490,16 @@ export function procesarMatrizFilas(
       }
     }
 
-    // 4. Detección de duplicados
-    const clave = `${marca.toLowerCase()}|${nombre.toLowerCase()}`;
+    // 4. Detección de duplicados (marca + nombre + concentración + género)
+    const clave = construirClaveUnicaProducto(marca, nombre, concentracion, genero);
     const idExistente = mapaProductosExistentes.get(clave);
     let esDuplicado = Boolean(idExistente);
+    let duplicadoEnArchivo = false;
 
     if (clavesEnArchivo.has(clave)) {
       esDuplicado = true;
-      advertencias.push("Esta fragancia aparece repetida en el mismo archivo.");
+      duplicadoEnArchivo = true;
+      advertencias.push("Esta fragancia (misma marca, nombre, concentración y género) aparece repetida en el archivo.");
     } else {
       clavesEnArchivo.add(clave);
     }
@@ -473,6 +524,7 @@ export function procesarMatrizFilas(
       precio_decant_10ml: pDec10,
       esValido: errores.length === 0,
       esDuplicado,
+      duplicadoEnArchivo,
       idProductoExistente: idExistente,
       marcaEsNueva,
       marcaSugerida,

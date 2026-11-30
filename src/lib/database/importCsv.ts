@@ -1,4 +1,4 @@
-import type { FilaCsvProcesada } from "@/lib/csvHelper";
+import { abreviarConcentracionSlug, type FilaCsvProcesada } from "@/lib/csvHelper";
 import { TAMANOS_FRASCO_ESTANDAR } from "@/lib/frascos";
 import { asegurarMarca } from "./brands";
 import { generarSlugUnico } from "./productsAdmin";
@@ -33,7 +33,12 @@ export async function importarProductosCsvEnDb(
 
     let nuevoId: number | null = null;
     try {
-      // 1. Manejo de duplicados existentes
+      // 1. Manejo de duplicados existentes y repetidos internos en el archivo
+      if (fila.duplicadoEnArchivo && !fila.idProductoExistente) {
+        omitidos++;
+        continue;
+      }
+
       if (fila.idProductoExistente && modoDuplicados === "omitir") {
         omitidos++;
         continue;
@@ -112,14 +117,17 @@ export async function importarProductosCsvEnDb(
 
       // 2. Creación de nueva fragancia
       const marcaIdFinal = await asegurarMarca(db, undefined, fila.marca, fila.linea_comercial);
-      const slugFinal = await generarSlugUnico(db, `${fila.marca} ${fila.nombre}`);
+      const abrevConc = abreviarConcentracionSlug(fila.concentracion);
+      const baseSlug = abrevConc ? `${fila.marca} ${fila.nombre} ${abrevConc}` : `${fila.marca} ${fila.nombre}`;
+      const slugFinal = await generarSlugUnico(db, baseSlug);
+      const esTester = fila.nombre.toLowerCase().includes("tester") ? 1 : 0;
 
       await db
         .prepare(
           `INSERT INTO productos (
             marca_id, nombre, slug, descripcion, genero, concentracion, 
-            ocasion_uso, estado, es_destacado, etiqueta_destacada, publicado_en
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, 'borrador', 0, 'ninguna', NULL)`,
+            ocasion_uso, estado, es_destacado, es_tester, etiqueta_destacada, publicado_en
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 'borrador', 0, ?, 'ninguna', NULL)`,
         )
         .bind(
           marcaIdFinal,
@@ -129,6 +137,7 @@ export async function importarProductosCsvEnDb(
           fila.genero,
           fila.concentracion,
           fila.ocasion_uso,
+          esTester,
         )
         .run();
 

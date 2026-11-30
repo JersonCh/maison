@@ -7,6 +7,8 @@ interface ProductFormSidebarProps {
   setActivo: (v: boolean) => void;
   esDestacado: boolean;
   setEsDestacado: (v: boolean) => void;
+  esTester: boolean;
+  setEsTester: (v: boolean) => void;
   guardando: boolean;
   esEdicion: boolean;
   onSave: (continuarConOtro: boolean) => void;
@@ -31,11 +33,59 @@ function obtenerTextoBotonGuardar(
   return activo ? "✓ Publicar fragancia" : "Guardar como borrador";
 }
 
+function SidebarToggleItem({
+  checked,
+  onChange,
+  title,
+  description,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  title: string;
+  description: string;
+}) {
+  return (
+    <label
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "12px",
+        cursor: "pointer",
+        padding: "10px 12px",
+        borderRadius: "8px",
+        border: "1px solid var(--border, #e7e2d8)",
+        background: checked ? "rgba(215, 173, 87, 0.06)" : "transparent",
+      }}
+      aria-label={title}
+    >
+      <div>
+        <strong style={{ display: "block", fontSize: "13px", color: "var(--ink)" }}>
+          {title}
+        </strong>
+        <small style={{ color: "var(--muted)", fontSize: "11px", lineHeight: 1.35, display: "block", marginTop: "2px" }}>
+          {description}
+        </small>
+      </div>
+      <span className="toggle-switch" style={{ flexShrink: 0 }}>
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span className="toggle-slider" />
+      </span>
+    </label>
+  );
+}
+
 export function ProductFormSidebar({
   activo,
   setActivo,
   esDestacado,
   setEsDestacado,
+  esTester,
+  setEsTester,
   guardando,
   esEdicion,
   onSave,
@@ -57,72 +107,31 @@ export function ProductFormSidebar({
       <section className="admin-card sidebar-sticky-card">
         <h3 className="sidebar-card-title">Estado de Publicación</h3>
 
-        <div className="sidebar-toggles" style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "18px" }}>
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              cursor: "pointer",
-              padding: "10px 12px",
-              borderRadius: "8px",
-              border: "1px solid var(--border, #e7e2d8)",
-              background: activo ? "rgba(215, 173, 87, 0.06)" : "transparent",
-            }}
-            aria-label={activo ? "Visible en catálogo" : "Borrador (Oculto)"}
-          >
-            <div>
-              <strong style={{ display: "block", fontSize: "13px", color: "var(--ink)" }}>
-                {activo ? "Visible en catálogo" : "Borrador (Oculto)"}
-              </strong>
-              <small style={{ color: "var(--muted)", fontSize: "11px", lineHeight: 1.35, display: "block", marginTop: "2px" }}>
-                {activo
-                  ? "Los clientes pueden comprarlo en tienda y WhatsApp."
-                  : "No aparecerá en el catálogo público."}
-              </small>
-            </div>
-            <span className="toggle-switch" style={{ flexShrink: 0 }}>
-              <input
-                type="checkbox"
-                checked={activo}
-                onChange={(e) => setActivo(e.target.checked)}
-              />
-              <span className="toggle-slider" />
-            </span>
-          </label>
+        <div className="sidebar-toggles" style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "18px" }}>
+          <SidebarToggleItem
+            checked={activo}
+            onChange={setActivo}
+            title={activo ? "Visible en catálogo" : "Borrador (Oculto)"}
+            description={
+              activo
+                ? "Los clientes pueden comprarlo en tienda y WhatsApp."
+                : "No aparecerá en el catálogo público."
+            }
+          />
 
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              cursor: "pointer",
-              padding: "10px 12px",
-              borderRadius: "8px",
-              border: "1px solid var(--border, #e7e2d8)",
-              background: esDestacado ? "rgba(215, 173, 87, 0.06)" : "transparent",
-            }}
-            aria-label="Selección Destacada"
-          >
-            <div>
-              <strong style={{ display: "block", fontSize: "13px", color: "var(--ink)" }}>
-                Selección Destacada
-              </strong>
-              <small style={{ color: "var(--muted)", fontSize: "11px", lineHeight: 1.35, display: "block", marginTop: "2px" }}>
-                Mostrar en la portada de la tienda.
-              </small>
-            </div>
-            <span className="toggle-switch" style={{ flexShrink: 0 }}>
-              <input
-                type="checkbox"
-                checked={esDestacado}
-                onChange={(e) => setEsDestacado(e.target.checked)}
-              />
-              <span className="toggle-slider" />
-            </span>
-          </label>
+          <SidebarToggleItem
+            checked={esDestacado}
+            onChange={setEsDestacado}
+            title="Selección Destacada"
+            description="Mostrar en la portada de la tienda."
+          />
+
+          <SidebarToggleItem
+            checked={esTester}
+            onChange={setEsTester}
+            title="Presentación Tester"
+            description="Incluir en la colección y filtro de Testers."
+          />
         </div>
 
         <div className="sidebar-actions-btn-group">

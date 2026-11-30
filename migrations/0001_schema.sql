@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS marcas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
+    descripcion TEXT,
     pais_origen TEXT,
     tipo_comercial TEXT DEFAULT 'disenador' CHECK(tipo_comercial IN ('disenador', 'arabe', 'nicho')),
     logo_key TEXT,
@@ -42,6 +43,7 @@ CREATE TABLE IF NOT EXISTS productos (
     etiqueta_destacada TEXT DEFAULT 'ninguna' CHECK(etiqueta_destacada IN ('ninguna', 'nuevo', 'mas_vendido', 'edicion_limitada')),
     estado TEXT NOT NULL DEFAULT 'borrador' CHECK(estado IN ('borrador', 'publicado', 'archivado')),
     es_destacado INTEGER NOT NULL DEFAULT 0 CHECK(es_destacado IN (0, 1)),
+    es_tester INTEGER NOT NULL DEFAULT 0 CHECK(es_tester IN (0, 1)),
     publicado_en TEXT,
     created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
     updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)

@@ -620,6 +620,17 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+}
+.admin-page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 34px;
+  color: #888;
+  font-size: 13px;
+  user-select: none;
 }
 .admin-page-btn {
   display: inline-flex;

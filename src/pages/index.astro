@@ -5,6 +5,7 @@ import Button from "@/components/ui/Button.astro";
 import ProductCard from "@/components/product/ProductCard.astro";
 import Icon from "@/components/ui/Icon";
 import HeroCrossfadeCarousel from "@/components/home/HeroCrossfadeCarousel";
+import CommercialCategoriesCarousel from "@/components/home/CommercialCategoriesCarousel";
 import { categoryImages } from "@/data/products";
 import { obtenerProductosTienda, obtenerBannersPorUbicacion } from "@/lib/db";
 import type { BannerSlide } from "@/types/database";
@@ -53,6 +54,18 @@ const defaultHeroSlides: BannerSlide[] = [
     imagen_desktop: "https://images.unsplash.com/photo-1705936118918-870095881e61?auto=format&fit=crop&w=1800&q=90",
     imagen_mobile: "https://images.unsplash.com/photo-1705936118918-870095881e61?auto=format&fit=crop&w=900&q=85",
     orden: 2,
+  },
+  {
+    id: 4,
+    ubicacion: "hero_home",
+    titulo: "Alta cosmética y cuidado de lujo",
+    subtitulo: "Cosmética selectiva · Selección exclusiva",
+    descripcion: "Descubre nuestra selección de cosmética selectiva y cuidado personal de las casas más prestigiosas.",
+    texto_boton: "Consultar selección",
+    enlace_url: "/contacto",
+    imagen_desktop: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1800&q=90",
+    imagen_mobile: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=85",
+    orden: 3,
   },
 ];
 
@@ -137,6 +150,16 @@ const commercialCategories = [
     description: "Atomizadores de 3 ml, 5 ml y 10 ml para probar tu fragancia favorita antes de comprar",
     image: "/assets/categories/categoria-decants.jpg",
     link: "/perfumes?formato=decant",
+  },
+  {
+    id: "testers",
+    index: "05",
+    badge: "Compra Inteligente",
+    tagline: "Misma Esencia, Mejor Valor",
+    title: "Testers",
+    description: "Fragancias 100% originales en presentación tester (caja neutra o sin celofán), con la misma duración y aroma.",
+    image: "/assets/categories/categoria-testers.jpg",
+    link: "/perfumes?formato=tester",
   },
 ];
 
@@ -275,58 +298,13 @@ const websiteSchema = {
           <span class="commercial-eyebrow">Categorías Comerciales</span>
           <h2 class="commercial-title">Un universo de matices</h2>
           <p class="commercial-copy">
-            Cuatro expresiones de la alta perfumería: desde icónicas casas de moda internacionales
-            hasta creaciones de autor, acordes orientales y decants para descubrir.
+            Cinco formas de vivir la alta perfumería: desde icónicas casas de moda internacionales
+            hasta creaciones de autor, acordes orientales, decants para descubrir y nuestra colección tester.
           </p>
         </header>
 
-        <!-- Grid de 4 Tarjetas de Ultralujo -->
-        <div class="commercial-grid" data-purpose="categories-grid">
-          {
-            commercialCategories.map((cat) => (
-              <a
-                href={cat.link}
-                class="commercial-card group"
-                data-purpose={`category-card-${cat.id}`}
-                aria-label={`Explorar categoría ${cat.title}`}
-              >
-                <!-- Imagen de fondo con zoom fluido -->
-                <img
-                  src={cat.image}
-                  alt={`Línea ${cat.title} - Maison des Parfums`}
-                  loading="lazy"
-                  decoding="async"
-                  class="commercial-card-img"
-                />
-
-                <!-- Degradado editorial profundo -->
-                <div class="commercial-card-overlay" />
-
-                <!-- Parte superior: Índice & Badge Glassmorphism -->
-                <div class="commercial-card-top">
-                  <span class="commercial-card-index">{cat.index}</span>
-                  <span class="commercial-card-badge">{cat.badge}</span>
-                </div>
-
-                <!-- Contenido inferior -->
-                <div class="commercial-card-bottom">
-                  <p class="commercial-card-tagline">
-                    <span class="commercial-card-dot" />
-                    {cat.tagline}
-                  </p>
-                  <h3 class="commercial-card-heading">{cat.title}</h3>
-                  <p class="commercial-card-desc">{cat.description}</p>
-                  <div class="commercial-card-cta">
-                    <span>Explorar Colección</span>
-                    <span class="commercial-card-arrow">
-                      <Icon name="arrow" size={14} />
-                    </span>
-                  </div>
-                </div>
-              </a>
-            ))
-          }
-        </div>
+        <!-- Carrusel rotativo (4 tarjetas visibles en desktop alternando las 5 opciones) -->
+        <CommercialCategoriesCarousel client:load categories={commercialCategories} />
       </div>
     </section>
 

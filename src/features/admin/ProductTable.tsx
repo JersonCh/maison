@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import type { ProductoAdminItem } from "@/types/database";
 import { TAMANOS_FRASCO_ESTANDAR } from "@/lib/frascos";
+import { generarPaginasVisibles } from "@/lib/pagination";
 import Icon from "@/components/ui/Icon";
 
 interface Props {
@@ -450,6 +451,21 @@ export default function ProductTable({
                         ✦ Decants
                       </span>
                     )}
+                    {(p.es_tester || p.nombre.toLowerCase().includes("tester")) && (
+                      <span
+                        style={{
+                          fontSize: "9.5px",
+                          padding: "1px 5px",
+                          borderRadius: "3px",
+                          fontWeight: 600,
+                          background: "#fef3c7",
+                          color: "#92400e",
+                          border: "1px solid #fcd34d",
+                        }}
+                      >
+                        Tester
+                      </span>
+                    )}
                   </div>
                 </b>
               </span>
@@ -564,18 +580,22 @@ export default function ProductTable({
                   ← Anterior
                 </button>
 
-                {Array.from({ length: totalPaginas }, (_, i) => i + 1).map(
-                  (num) => (
+                {generarPaginasVisibles(paginaActual, totalPaginas).map((item) =>
+                  typeof item === "number" ? (
                     <button
-                      key={num}
+                      key={item}
                       type="button"
-                      className={`admin-page-num ${paginaActual === num ? "active" : ""}`}
-                      onClick={() => cambiarPagina(num)}
-                      aria-label={`Página ${num}`}
-                      aria-current={paginaActual === num ? "page" : undefined}
+                      className={`admin-page-num ${paginaActual === item ? "active" : ""}`}
+                      onClick={() => cambiarPagina(item)}
+                      aria-label={`Página ${item}`}
+                      aria-current={paginaActual === item ? "page" : undefined}
                     >
-                      {num}
+                      {item}
                     </button>
+                  ) : (
+                    <span key={item} className="admin-page-ellipsis" aria-hidden="true">
+                      …
+                    </span>
                   ),
                 )}
 

@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import type { Product, ProductVariant, Gender } from "@/types/product";
 import { formatPrice, formatDiscount, getVariantOldPrice } from "@/lib/formatters";
 import { addToCart } from "@/features/cart/cartStore";
+import { generarPaginasVisibles } from "@/lib/pagination";
 import Icon from "@/components/ui/Icon";
 
 function esVarianteDecant(v: ProductVariant): boolean {
@@ -216,7 +217,9 @@ export default function CatalogBrowser({
       if (!p.active) return false;
       if (
         search &&
-        !`${p.brand} ${p.name}`.toLowerCase().includes(search.toLowerCase())
+        !`${p.brand} ${p.name} ${p.concentration || ""}`
+          .toLowerCase()
+          .includes(search.toLowerCase())
       ) {
         return false;
       }
@@ -224,13 +227,16 @@ export default function CatalogBrowser({
       if (brand && p.brand !== brand) return false;
       if (tipo && p.commercialType !== tipo) return false;
 
-      // Filtro de formato: Decants vs Frascos
+      // Filtro de formato: Decants, Frascos y Testers
       const decantsProd = p.variants.filter((v) => esVarianteDecant(v));
       const frascosProd = p.variants.filter((v) => !esVarianteDecant(v));
+      const esTester = Boolean(p.isTester || p.name.toLowerCase().includes("tester"));
 
       if (formato === "decant" && decantsProd.length === 0) {
         return false;
       } else if (formato === "frasco" && frascosProd.length === 0) {
+        return false;
+      } else if (formato === "tester" && !esTester) {
         return false;
       }
 
@@ -337,6 +343,14 @@ export default function CatalogBrowser({
       if (tipo === "arabe") return "Decants de Perfumería Árabe";
       if (tipo === "disenador") return "Decants de Diseñador";
       return "Decants y muestras de viaje";
+    }
+
+    if (formato === "tester") {
+      if (gender) return `Testers para ${gender.toLowerCase()}`;
+      if (tipo === "nicho") return "Testers de Perfumes Nicho";
+      if (tipo === "arabe") return "Testers de Perfumería Árabe";
+      if (tipo === "disenador") return "Testers de Diseñador";
+      return "Colección Testers";
     }
 
     if (tipo === "disenador") {
@@ -490,8 +504,9 @@ export default function CatalogBrowser({
               }}
             >
               <option value="">Todos los formatos</option>
-              <option value="frasco">Frascos completos (50 ml - 200 ml)</option>
+              <option value="frasco">Frascos completos (50 ml - 250 ml)</option>
               <option value="decant">Decants y muestras (3ml / 5ml / 10ml)</option>
+              <option value="tester">Testers (Presentación tester)</option>
             </select>
           </div>
 
@@ -665,7 +680,13 @@ export default function CatalogBrowser({
                     setCurrentPage(1);
                   }}
                 >
-                  Formato: {formato === "decant" ? "Decants de viaje" : "Frascos completos"} <span className="remove-x">✕</span>
+                  Formato:{" "}
+                  {({
+                    decant: "Decants de viaje",
+                    tester: "Testers",
+                    frasco: "Frascos completos",
+                  } as Record<string, string>)[formato] || formato}{" "}
+                  <span className="remove-x">✕</span>
                 </button>
               )}
 
@@ -770,6 +791,9 @@ export default function CatalogBrowser({
                         {product.recent && (
                           <span className="new-badge">Nuevo</span>
                         )}
+                        {(product.isTester || product.name.toLowerCase().includes("tester")) && (
+                          <span className="tester-badge">Tester</span>
+                        )}
                         <a
                           href={productUrl}
                           aria-label={`Ver detalles de ${product.brand} ${product.name}`}
@@ -809,7 +833,9 @@ export default function CatalogBrowser({
                           <a href={productUrl}>{product.name}</a>
                         </h3>
                         <p className="meta">
-                          {product.gender} · {defaultVariant.size}
+                          {product.gender}
+                          {product.concentration ? ` · ${product.concentration}` : ""}
+                          {` · ${defaultVariant.size}`}
                         </p>
                         <div className="price-row">
                           <strong>{formatPrice(price)}</strong>
@@ -842,18 +868,22 @@ export default function CatalogBrowser({
                     </button>
 
                     <div className="pagination-numbers">
-                      {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
-                        (num) => (
+                      {generarPaginasVisibles(currentPage, totalPages).map((item) =>
+                        typeof item === "number" ? (
                           <button
-                            key={num}
+                            key={item}
                             type="button"
-                            className={`pagination-num ${currentPage === num ? "active" : ""}`}
-                            onClick={() => cambiarPagina(num)}
-                            aria-label={`Ir a página ${num}`}
-                            aria-current={currentPage === num ? "page" : undefined}
+                            className={`pagination-num ${currentPage === item ? "active" : ""}`}
+                            onClick={() => cambiarPagina(item)}
+                            aria-label={`Ir a página ${item}`}
+                            aria-current={currentPage === item ? "page" : undefined}
                           >
-                            {num}
+                            {item}
                           </button>
+                        ) : (
+                          <span key={item} className="pagination-ellipsis" aria-hidden="true">
+                            …
+                          </span>
                         ),
                       )}
                     </div>
