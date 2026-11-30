@@ -70,7 +70,7 @@ export default function SearchModal() {
                             >
                                 <img src={product.image} alt={product.name} />
                                 <span>
-                                    <small>{product.brand}</small>
+                                    <small>{product.brand}{product.concentration ? ` · ${product.concentration}` : ""}</small>
                                     {product.name}
                                 </span>
                                 <strong>{formatPrice(product.variants[0].price)}</strong>

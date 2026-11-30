@@ -14,6 +14,7 @@ export interface Product {
     brand: string;
     name: string;
     gender: Gender;
+    concentration?: string;
     family: string;
     commercialType?: CommercialType;
     description: string;
@@ -23,6 +24,7 @@ export interface Product {
     oldPrice?: number;
     stock?: number;
     featured?: boolean;
+    isTester?: boolean;
     recent?: boolean;
     active?: boolean;
     createdAt?: string;

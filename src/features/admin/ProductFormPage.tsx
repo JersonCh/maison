@@ -214,6 +214,9 @@ export default function ProductFormPage({
   const [fotoDetalle, setFotoDetalle] = useState(initialProduct?.imagenes[2] || "");
 
   const [esDestacado, setEsDestacado] = useState(initialProduct?.es_destacado ?? false);
+  const [esTester, setEsTester] = useState(
+    Boolean(initialProduct?.es_tester || initialProduct?.nombre.toLowerCase().includes("tester")),
+  );
   const [activo, setActivo] = useState(initialProduct?.activo ?? true);
 
   const [guardando, setGuardando] = useState(false);
@@ -410,6 +413,7 @@ export default function ProductFormPage({
         ...cargaPrecios,
         ...cargaPreciosRef,
         es_destacado: esDestacado,
+        es_tester: esTester,
         activo,
         fotos: fotosFinales,
       };
@@ -453,6 +457,7 @@ export default function ProductFormPage({
         setFotoCaja("");
         setFotoDetalle("");
         setEsDestacado(false);
+        setEsTester(false);
         setModoNuevaMarca(false);
         setNuevaMarca("");
 
@@ -635,6 +640,8 @@ export default function ProductFormPage({
           setActivo={setActivo}
           esDestacado={esDestacado}
           setEsDestacado={setEsDestacado}
+          esTester={esTester}
+          setEsTester={setEsTester}
           guardando={guardando}
           esEdicion={esEdicion}
           onSave={(continuarConOtro) => manejarEnvio(undefined, continuarConOtro)}

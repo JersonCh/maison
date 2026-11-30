@@ -19,7 +19,7 @@ export async function obtenerMarcasDisponibles(
     id: r.id,
     nombre: r.nombre,
     slug: r.slug,
-    pais_origen: r.pais_origen ?? null,
+    pais_origen: r.pais_origen?.trim() ? r.pais_origen.trim() : null,
     tipo_comercial: normalizarTipoComercial(r.tipo_comercial),
   }));
 }
@@ -54,13 +54,65 @@ export async function obtenerMarcasAdmin(
     id: r.id,
     nombre: r.nombre,
     slug: r.slug,
-    pais_origen: r.pais_origen ?? null,
+    pais_origen: r.pais_origen?.trim() ? r.pais_origen.trim() : null,
     tipo_comercial: normalizarTipoComercial(r.tipo_comercial),
     activo: Boolean(r.activo),
     total_productos: Number(r.total_productos) || 0,
     created_at: r.created_at,
     updated_at: r.updated_at,
   }));
+}
+
+async function insertarMarcaConRespaldoPais(
+  db: D1Database,
+  nombre: string,
+  slug: string,
+  tipoComercial: CommercialType,
+  paisOrigen: string | null,
+): Promise<void> {
+  try {
+    await db
+      .prepare("INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, activo) VALUES (?, ?, ?, ?, 1)")
+      .bind(nombre, slug, tipoComercial, paisOrigen)
+      .run();
+  } catch (err: any) {
+    const msg = String(err?.message || err || "");
+    if (paisOrigen === null && msg.includes("NOT NULL") && msg.includes("pais_origen")) {
+      await db
+        .prepare("INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, activo) VALUES (?, ?, ?, '', 1)")
+        .bind(nombre, slug, tipoComercial)
+        .run();
+      return;
+    }
+    throw err;
+  }
+}
+
+async function actualizarMarcaConRespaldoPais(
+  db: D1Database,
+  id: number,
+  nombre: string,
+  slug: string,
+  tipoComercial: CommercialType,
+  paisOrigen: string | null,
+  activo: number,
+): Promise<void> {
+  try {
+    await db
+      .prepare("UPDATE marcas SET nombre = ?, slug = ?, tipo_comercial = ?, pais_origen = ?, activo = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+      .bind(nombre, slug, tipoComercial, paisOrigen, activo, id)
+      .run();
+  } catch (err: any) {
+    const msg = String(err?.message || err || "");
+    if (paisOrigen === null && msg.includes("NOT NULL") && msg.includes("pais_origen")) {
+      await db
+        .prepare("UPDATE marcas SET nombre = ?, slug = ?, tipo_comercial = ?, pais_origen = '', activo = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+        .bind(nombre, slug, tipoComercial, activo, id)
+        .run();
+      return;
+    }
+    throw err;
+  }
 }
 
 /**
@@ -92,10 +144,7 @@ export async function crearMarcaAdmin(
     throw new Error(`Ya existe una casa de perfumería registrada con el nombre "${existente.nombre}".`);
   }
 
-  await db
-    .prepare("INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, activo) VALUES (?, ?, ?, ?, 1)")
-    .bind(nombreLimpio, slug, tipoComercial, paisOrigen)
-    .run();
+  await insertarMarcaConRespaldoPais(db, nombreLimpio, slug, tipoComercial, paisOrigen);
 
   const nueva = await db
     .prepare("SELECT last_insert_rowid() AS id")
@@ -142,10 +191,7 @@ export async function actualizarMarcaAdmin(
     .bind(id)
     .first<{ tipo_comercial: string }>();
 
-  await db
-    .prepare("UPDATE marcas SET nombre = ?, slug = ?, tipo_comercial = ?, pais_origen = ?, activo = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-    .bind(nombreLimpio, slug, tipoComercial, paisOrigen, activo, id)
-    .run();
+  await actualizarMarcaConRespaldoPais(db, id, nombreLimpio, slug, tipoComercial, paisOrigen, activo);
 
   // Sincronizar categorías en lote si cambió la línea comercial
   if (previa && previa.tipo_comercial !== tipoComercial) {
@@ -283,10 +329,7 @@ export async function asegurarMarca(
     }
 
     // Crear la nueva marca con su clasificación y país
-    await db
-      .prepare("INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, activo) VALUES (?, ?, ?, ?, 1)")
-      .bind(nombreLimpio, slug, tipoFinal, paisFinal)
-      .run();
+    await insertarMarcaConRespaldoPais(db, nombreLimpio, slug, tipoFinal, paisFinal);
 
     const nueva = await db
       .prepare("SELECT last_insert_rowid() AS id")

@@ -2,6 +2,7 @@ import React, { useState, useRef, useMemo } from "react";
 import {
   procesarContenidoCsv,
   procesarBufferExcel,
+  construirClaveUnicaProducto,
   type FilaCsvProcesada,
 } from "@/lib/csvHelper";
 import {
@@ -139,14 +140,14 @@ function CsvImportModalContent({
         const nuevaLinea = marcaEncontrada?.tipo_comercial || f.linea_comercial;
 
         // Comprobar si se convirtió en duplicado de un perfume ya registrado
-        const clave = `${marcaFinal.toLowerCase()}|${f.nombre.trim().toLowerCase()}`;
+        const clave = construirClaveUnicaProducto(marcaFinal, f.nombre, f.concentracion, f.genero);
         const prodExistente = productos.find(
-          (p) => `${p.marca.trim().toLowerCase()}|${p.nombre.trim().toLowerCase()}` === clave,
+          (p) => construirClaveUnicaProducto(p.marca, p.nombre, p.concentracion, p.genero) === clave,
         );
-        const esDuplicado = Boolean(prodExistente);
+        const esDuplicado = Boolean(prodExistente) || Boolean(f.duplicadoEnArchivo);
 
-        if (esDuplicado && !advertenciasLimpias.some((a) => a.includes("Ya registrada"))) {
-          advertenciasLimpias.push(`Ya registrada en el catálogo oficial (ID #${prodExistente!.id}).`);
+        if (prodExistente && !advertenciasLimpias.some((a) => a.includes("Ya registrada"))) {
+          advertenciasLimpias.push(`Ya registrada en el catálogo oficial (ID #${prodExistente.id}).`);
         }
 
         return {
@@ -168,8 +169,12 @@ function CsvImportModalContent({
     const total = filas.length;
     const validos = filas.filter((f) => f.esValido && !f.esDuplicado).length;
     const duplicados = filas.filter((f) => f.esValido && f.esDuplicado).length;
+    const enCatalogo = filas.filter((f) => f.esValido && Boolean(f.idProductoExistente)).length;
+    const repetidosArchivo = filas.filter(
+      (f) => f.esValido && Boolean(f.duplicadoEnArchivo) && !f.idProductoExistente,
+    ).length;
     const errores = filas.filter((f) => !f.esValido).length;
-    return { total, validos, duplicados, errores };
+    return { total, validos, duplicados, enCatalogo, repetidosArchivo, errores };
   }, [filas]);
 
   // Filtrado para la previsualización interactiva
@@ -189,7 +194,7 @@ function CsvImportModalContent({
   // Cuántos productos se van a procesar según el modo de duplicados
   const cantidadAImportar = useMemo(() => {
     if (modoDuplicados === "actualizar") {
-      return filas.filter((f) => f.esValido).length;
+      return filas.filter((f) => f.esValido && (!f.duplicadoEnArchivo || Boolean(f.idProductoExistente))).length;
     }
     return filas.filter((f) => f.esValido && !f.esDuplicado).length;
   }, [filas, modoDuplicados]);
