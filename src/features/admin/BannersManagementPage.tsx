@@ -115,6 +115,11 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
 
       const formData = new FormData();
       formData.append("file", archivoOptimizado);
+      formData.append("carpeta", "banners");
+      formData.append("slot", destino);
+      if (titulo.trim()) {
+        formData.append("nombre_producto", titulo.trim());
+      }
 
       const resp = await fetch("/api/admin/upload", {
         method: "POST",

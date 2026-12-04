@@ -1,0 +1,154 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import CosmeticDetailInteractive from "@/components/cosmetics/CosmeticDetailInteractive";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import CosmeticCard from "@/components/cosmetics/CosmeticCard.astro";
+import {
+  obtenerDetalleCosmeticoTienda,
+  obtenerCosmeticosTienda,
+  obtenerConfiguracionTienda,
+} from "@/lib/db";
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const db = Astro.locals.runtime?.env?.DB;
+
+if (!slug) {
+  return Astro.redirect("/cosmeticos");
+}
+
+const cosmetic = await obtenerDetalleCosmeticoTienda(slug as string, db);
+
+if (!cosmetic) {
+  return Astro.redirect("/cosmeticos");
+}
+
+const storeConfig = db ? await obtenerConfiguracionTienda(db) : {};
+const whatsappPhone = storeConfig.whatsapp_pedidos || "954159831";
+
+const tieneDescripcion = Boolean(cosmetic.description?.trim());
+const tieneCaracteristicas = Boolean(cosmetic.characteristics?.trim());
+const tieneFilaEditorial = tieneDescripcion || tieneCaracteristicas;
+
+const gridEditorialClase =
+  tieneDescripcion && tieneCaracteristicas
+    ? "notes-grid two-cols"
+    : "notes-grid one-col";
+
+const todosLosCosmeticos = await obtenerCosmeticosTienda(db);
+const related = todosLosCosmeticos
+  .filter(
+    (c) =>
+      c.id !== cosmetic.id &&
+      (c.category === cosmetic.category || c.brand === cosmetic.brand),
+  )
+  .slice(0, 4);
+
+if (related.length < 4) {
+  const adicionales = todosLosCosmeticos.filter(
+    (c) => c.id !== cosmetic.id && !related.some((r) => r.id === c.id),
+  );
+  related.push(...adicionales.slice(0, 4 - related.length));
+}
+
+const pageTitle = `${cosmetic.name} - ${cosmetic.brand} | Maison des Parfums`;
+const pageDescription =
+  cosmetic.description ||
+  `${cosmetic.name} de ${cosmetic.brand} (${cosmetic.category}) disponible en Maison des Parfums.`;
+
+const productSchema = {
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  name: `${cosmetic.brand} ${cosmetic.name}`,
+  image: cosmetic.image,
+  description: pageDescription,
+  brand: {
+    "@type": "Brand",
+    name: cosmetic.brand,
+  },
+  offers: {
+    "@type": "Offer",
+    priceCurrency: "PEN",
+    price: cosmetic.price,
+    availability:
+      cosmetic.active !== false
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+  },
+};
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  image={cosmetic.image}
+  currentPath="/cosmeticos"
+>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(productSchema)}
+    slot="head"
+  />
+
+  <main class="detail-page">
+    <nav class="breadcrumbs" aria-label="Miga de pan">
+      <a href="/">Inicio</a> <span>/</span>
+      <a href="/cosmeticos">Cosméticos</a> <span>/</span>
+      <a href={`/cosmeticos?marca=${encodeURIComponent(cosmetic.brand)}`}>
+        {cosmetic.brand}
+      </a>{" "}
+      <span>/</span>
+      <b>{cosmetic.name}</b>
+    </nav>
+
+    <CosmeticDetailInteractive
+      cosmetic={cosmetic}
+      phone={whatsappPhone}
+      client:load
+    />
+
+    {
+      tieneFilaEditorial && (
+        <section class="notes-section">
+          <SectionTitle
+            eyebrow="Ficha del producto"
+            title="Descripción y Características"
+          />
+          <div class={gridEditorialClase}>
+            {tieneDescripcion && (
+              <article>
+                <span>01</span>
+                <h3>Descripción</h3>
+                <p>{cosmetic.description}</p>
+              </article>
+            )}
+            {tieneCaracteristicas && (
+              <article>
+                <span>{tieneDescripcion ? "02" : "01"}</span>
+                <h3>Características</h3>
+                <p>{cosmetic.characteristics}</p>
+              </article>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      related.length > 0 && (
+        <section class="products-section related">
+          <SectionTitle
+            eyebrow="También te puede gustar"
+            title="Más de nuestra selección cosmética"
+          />
+          <div class="product-grid four">
+            {related.map((item) => (
+              <CosmeticCard cosmetic={item} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </main>
+</Layout>

@@ -16,5 +16,7 @@ export * from "./config";
 export * from "./brands";
 export * from "./productsAdmin";
 export * from "./productsStore";
+export * from "./cosmeticsAdmin";
+export * from "./cosmeticsStore";
 export * from "./importCsv";
 

@@ -37,7 +37,7 @@
 /* 2. TARJETAS DE MÉTRICAS */
 .brands-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
   gap: 14px;
   margin-bottom: 28px;
 }
@@ -73,6 +73,11 @@
   border-color: #7c3aed;
 }
 
+.brand-metric-card--cosmeticos.is-active {
+  background: rgba(157, 75, 99, 0.1);
+  border-color: #9d4b63;
+}
+
 .brand-metric-header {
   display: flex;
   align-items: center;
@@ -98,6 +103,10 @@
   background: #6b21a8;
 }
 
+.brand-metric-card--cosmeticos .brand-metric-dot {
+  background: #9d4b63;
+}
+
 .brand-metric-label {
   font-size: 10.5px;
   text-transform: uppercase;
@@ -119,6 +128,10 @@
   color: #6b21a8;
 }
 
+.brand-metric-card--cosmeticos .brand-metric-label {
+  color: #9d4b63;
+}
+
 .brand-metric-count {
   font-size: 26px;
   font-weight: 700;
@@ -137,6 +150,10 @@
 
 .brand-metric-card--nicho .brand-metric-count {
   color: #6b21a8;
+}
+
+.brand-metric-card--cosmeticos .brand-metric-count {
+  color: #9d4b63;
 }
 
 /* 3. BARRA DE HERRAMIENTAS: BÚSQUEDA Y PESTAÑAS */
@@ -324,6 +341,12 @@
   background: rgba(147, 51, 234, 0.08);
   border: 1px solid rgba(147, 51, 234, 0.25);
   color: #6b21a8;
+}
+
+.brand-badge--cosmeticos {
+  background: rgba(157, 75, 99, 0.1);
+  border: 1px solid rgba(157, 75, 99, 0.28);
+  color: #8b3b54;
 }
 
 .brand-card-origin {
@@ -575,6 +598,19 @@
   cursor: pointer;
   text-decoration: underline;
   padding: 0;
+}
+
+.brand-scope-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.brand-scope-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .brand-line-grid {

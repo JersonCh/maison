@@ -8,29 +8,75 @@ import {
   removeFromCart,
 } from "./cartStore";
 import type { Product } from "@/types/product";
+import type { Cosmetic } from "@/types/cosmetic";
+import type { CartLine } from "@/types/cart";
 import { buildCartWhatsAppUrl } from "@/features/whatsapp/whatsapp";
 import { formatPrice } from "@/lib/formatters";
 import Icon from "@/components/ui/Icon";
-import type { CartLine } from "@/types/cart";
 
 interface Props {
   phone?: string;
+}
+
+function renderCartVariantTag(line: CartLine) {
+  if (line.kind === "cosmetico") {
+    return (
+      <span className="cart-bottle-tag">
+        {line.category || "Cosmético"}
+      </span>
+    );
+  }
+  const cleanSize = line.size.replace(/\(decant\)/i, "").trim();
+  if (line.size.toLowerCase().includes("decant")) {
+    return (
+      <span className="cart-decant-tag">
+        <Icon name="decant" size={12} /> Decant {cleanSize}
+      </span>
+    );
+  }
+  return <span className="cart-bottle-tag">Frasco {cleanSize}</span>;
 }
 
 export default function CartDrawer({ phone }: Props) {
   const cart = useStore($cart);
   const isOpen = useStore($isCartOpen);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [allCosmetics, setAllCosmetics] = useState<Cosmetic[]>([]);
 
   useEffect(() => {
-    fetch("/api/products")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setAllProducts(data))
-      .catch(() => setAllProducts([]));
+    Promise.all([
+      fetch("/api/products")
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+      fetch("/api/cosmetics")
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+    ]).then(([productsData, cosmeticsData]) => {
+      setAllProducts(Array.isArray(productsData) ? productsData : []);
+      setAllCosmetics(Array.isArray(cosmeticsData) ? cosmeticsData : []);
+    });
   }, []);
 
   const lines: CartLine[] = cart
-    .map((item) => {
+    .map((item): CartLine | null => {
+      const kind = item.kind || "perfume";
+
+      if (kind === "cosmetico") {
+        const cosmetic = allCosmetics.find((c) => c.id === item.id);
+        if (!cosmetic) return null;
+        return {
+          ...item,
+          kind: "cosmetico",
+          name: cosmetic.name,
+          brand: cosmetic.brand,
+          image: cosmetic.image,
+          slug: cosmetic.slug,
+          category: cosmetic.category,
+          price: cosmetic.price,
+          cosmetic,
+        };
+      }
+
       const product = allProducts.find((p) => p.id === item.id);
       if (!product) return null;
       const cleanTarget = item.size.replace(/\(decant\)/i, "").trim();
@@ -40,10 +86,16 @@ export default function CartDrawer({ phone }: Props) {
           (v) => v.size.replace(/\(decant\)/i, "").trim() === cleanTarget,
         ) ||
         product.variants[0];
+
       return {
         ...item,
-        product,
+        kind: "perfume",
+        name: product.name,
+        brand: product.brand,
+        image: product.image,
+        slug: product.slug,
         price: variant ? variant.price : 0,
+        product,
       };
     })
     .filter((line): line is CartLine => line !== null);
@@ -75,35 +127,29 @@ export default function CartDrawer({ phone }: Props) {
           <div className="empty-cart">
             <Icon name="bag" size={42} />
             <h3>Tu carrito está vacío</h3>
-            <p>Descubre aromas que harán inolvidable cada momento.</p>
+            <p>Descubre fragancias y cosméticos que harán inolvidable cada momento.</p>
             <button className="btn btn-gold" onClick={closeCart} type="button">
-              Explorar perfumes
+              Explorar selección
             </button>
           </div>
         ) : (
           <>
             <div className="cart-lines">
               {lines.map((line) => (
-                <article key={`${line.id}-${line.size}`}>
-                  <img src={line.product.image} alt={line.product.name} />
+                <article key={`${line.kind}-${line.id}-${line.size}`}>
+                  <img src={line.image} alt={line.name} />
                   <div>
-                    <small>{line.product.brand}</small>
-                    <h3>{line.product.name}</h3>
+                    <small>{line.brand}</small>
+                    <h3>{line.name}</h3>
                     <div className="cart-line-variant">
-                      {line.size.toLowerCase().includes("decant") ? (
-                        <span className="cart-decant-tag">
-                          <Icon name="decant" size={12} /> Decant {line.size.replace(/\(decant\)/i, "").trim()}
-                        </span>
-                      ) : (
-                        <span className="cart-bottle-tag">
-                          Frasco {line.size.replace(/\(decant\)/i, "").trim()}
-                        </span>
-                      )}
+                      {renderCartVariantTag(line)}
                     </div>
                     <div className="cart-line-bottom">
                       <div className="qty">
                         <button
-                          onClick={() => updateCartQty(line.id, line.size, -1)}
+                          onClick={() =>
+                            updateCartQty(line.id, line.size, -1, line.kind)
+                          }
                           aria-label="Disminuir cantidad"
                           type="button"
                         >
@@ -111,7 +157,9 @@ export default function CartDrawer({ phone }: Props) {
                         </button>
                         <span>{line.qty}</span>
                         <button
-                          onClick={() => updateCartQty(line.id, line.size, 1)}
+                          onClick={() =>
+                            updateCartQty(line.id, line.size, 1, line.kind)
+                          }
                           aria-label="Aumentar cantidad"
                           type="button"
                         >
@@ -123,7 +171,9 @@ export default function CartDrawer({ phone }: Props) {
                   </div>
                   <button
                     className="remove"
-                    onClick={() => removeFromCart(line.id, line.size)}
+                    onClick={() =>
+                      removeFromCart(line.id, line.size, line.kind)
+                    }
                     aria-label="Eliminar producto"
                     type="button"
                   >

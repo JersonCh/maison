@@ -11,11 +11,12 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/webp",
   "image/avif",
 ]);
+const ALLOWED_FOLDERS = new Set(["perfumes", "cosmeticos", "marcas", "banners"]);
 
 /**
  * POST /api/admin/upload
- * Endpoint para subir imágenes de fragancias directamente a Cloudflare R2.
- * Genera claves SEO-friendly bajo el prefijo 'perfumes/'.
+ * Endpoint para subir imágenes directamente a Cloudflare R2.
+ * Genera claves SEO-friendly bajo carpetas autorizadas (por defecto 'perfumes/').
  */
 export const POST: APIRoute = async ({ request, locals }) => {
   const bucket = locals.runtime?.env?.BUCKET;
@@ -58,22 +59,32 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     // Parámetros contextuales para nombrado limpio y reconocible
-    const nombrePerfumeRaw = String(formData.get("nombre_perfume") || "").trim();
+    const carpetaRaw = String(formData.get("carpeta") || "perfumes").trim().toLowerCase();
+    const carpeta = ALLOWED_FOLDERS.has(carpetaRaw) ? carpetaRaw : "perfumes";
+    const nombreProductoRaw = String(
+      formData.get("nombre_producto") || formData.get("nombre_perfume") || "",
+    ).trim();
     const slotRaw = String(formData.get("slot") || "").trim();
 
     // Normalizar nombre del archivo conservando extensión
     const extension = file.name.split(".").pop()?.toLowerCase() || "webp";
 
-    // Si se envió un nombre de perfume real (descartando nombres genéricos temporales)
+    // Si se envió un nombre real (descartando nombres genéricos temporales)
     let nombreBase = "";
-    if (nombrePerfumeRaw && nombrePerfumeRaw !== "nuevo-perfume" && nombrePerfumeRaw.toLowerCase() !== "sin titulo") {
-      nombreBase = slugify(nombrePerfumeRaw);
+    if (
+      nombreProductoRaw &&
+      nombreProductoRaw !== "nuevo-perfume" &&
+      nombreProductoRaw !== "nuevo-cosmetico" &&
+      nombreProductoRaw.toLowerCase() !== "sin titulo"
+    ) {
+      nombreBase = slugify(nombreProductoRaw);
     }
 
-    // Si aún no se había ingresado el nombre del perfume, usar el nombre original del archivo
+    // Si aún no se había ingresado el nombre del producto, usar el nombre original del archivo
     if (!nombreBase) {
-      const nombreArchivoOriginal = file.name.substring(0, file.name.lastIndexOf(".")) || "fragancia";
-      nombreBase = slugify(nombreArchivoOriginal) || "fragancia";
+      const nombreArchivoOriginal =
+        file.name.substring(0, file.name.lastIndexOf(".")) || "producto";
+      nombreBase = slugify(nombreArchivoOriginal) || "producto";
     }
 
     // Sufijo de la ranura (portada, caja, detalle)
@@ -81,7 +92,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     // Identificador único corto (5 caracteres) para evitar colisiones y caché vieja si se reemplaza
     const shortId = Math.random().toString(36).substring(2, 7);
 
-    const key = `perfumes/${nombreBase}${slotSufijo}-${shortId}.${extension}`;
+    const key = `${carpeta}/${nombreBase}${slotSufijo}-${shortId}.${extension}`;
 
     const arrayBuffer = await file.arrayBuffer();
 
@@ -149,7 +160,12 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
     key = key.replace(/^\/+/, "");
 
     // Validar que pertenezca a las carpetas autorizadas de la tienda
-    if (!key.startsWith("perfumes/") && !key.startsWith("marcas/") && !key.startsWith("banners/")) {
+    const esCarpetaAutorizada =
+      key.startsWith("perfumes/") ||
+      key.startsWith("cosmeticos/") ||
+      key.startsWith("marcas/") ||
+      key.startsWith("banners/");
+    if (!esCarpetaAutorizada) {
       return new Response(
         JSON.stringify({ error: "Ruta de archivo no autorizada." }),
         { status: 403, headers: { "Content-Type": "application/json" } },

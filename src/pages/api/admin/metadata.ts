@@ -21,12 +21,13 @@ export const GET: APIRoute = async ({ locals }) => {
       );
     }
 
-    const [marcas, familias] = await Promise.all([
-      obtenerMarcasDisponibles(db),
+    const [marcas, marcasCosmeticos, familias] = await Promise.all([
+      obtenerMarcasDisponibles(db, { soloPerfumes: true }),
+      obtenerMarcasDisponibles(db, { soloPerfumes: false }),
       obtenerFamiliasOlfativasDisponibles(db),
     ]);
 
-    return new Response(JSON.stringify({ marcas, familias }), {
+    return new Response(JSON.stringify({ marcas, marcasCosmeticos, familias }), {
       status: 200,
       headers: {
         "Content-Type": "application/json",

@@ -1,5 +1,5 @@
 import { atom } from "nanostores";
-import type { CartItem } from "@/types/cart";
+import type { CartItem, CartItemKind } from "@/types/cart";
 
 const STORAGE_KEY = "maison-cart";
 
@@ -71,11 +71,20 @@ export function showToast(message: string): void {
     }
 }
 
-export function addToCart(id: number, size = "50 ml", qty = 1, productName = "Perfume"): void {
-    const finalSize = size || "50 ml";
+export function addToCart(
+    id: number,
+    size = "50 ml",
+    qty = 1,
+    productName = "Perfume",
+    kind: CartItemKind = "perfume",
+): void {
+    const finalSize = size || (kind === "cosmetico" ? "Única" : "50 ml");
     const current = $cart.get();
     const matchIndex = current.findIndex(
-        (item) => item.id === id && item.size === finalSize,
+        (item) =>
+            (item.kind || "perfume") === kind &&
+            item.id === id &&
+            item.size === finalSize,
     );
 
     if (matchIndex > -1) {
@@ -86,7 +95,12 @@ export function addToCart(id: number, size = "50 ml", qty = 1, productName = "Pe
         };
         $cart.set(updated);
     } else {
-        $cart.set([...current, { id, size: finalSize, qty }]);
+        $cart.set([...current, { id, size: finalSize, qty, kind }]);
+    }
+
+    if (kind === "cosmetico") {
+        showToast(`${productName} se añadió al carrito`);
+        return;
     }
 
     const labelSize = finalSize.toLowerCase().includes("decant")
@@ -95,11 +109,16 @@ export function addToCart(id: number, size = "50 ml", qty = 1, productName = "Pe
     showToast(`${productName} (${labelSize}) se añadió al carrito`);
 }
 
-export function updateCartQty(id: number, size: string, delta: number): void {
+export function updateCartQty(
+    id: number,
+    size: string,
+    delta: number,
+    kind: CartItemKind = "perfume",
+): void {
     const current = $cart.get();
     const updated = current
         .map((item) => {
-            if (item.id === id && item.size === size) {
+            if ((item.kind || "perfume") === kind && item.id === id && item.size === size) {
                 const nextQty = Math.max(1, item.qty + delta);
                 return { ...item, qty: nextQty };
             }
@@ -108,9 +127,17 @@ export function updateCartQty(id: number, size: string, delta: number): void {
     $cart.set(updated);
 }
 
-export function removeFromCart(id: number, size: string): void {
+export function removeFromCart(
+    id: number,
+    size: string,
+    kind: CartItemKind = "perfume",
+): void {
     const current = $cart.get();
-    $cart.set(current.filter((item) => !(item.id === id && item.size === size)));
+    $cart.set(
+        current.filter(
+            (item) => !((item.kind || "perfume") === kind && item.id === id && item.size === size),
+        ),
+    );
 }
 
 export function clearCart(): void {

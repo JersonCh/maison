@@ -9,15 +9,49 @@ interface BrandCardProps {
   onSolicitarEliminar: (m: MarcaAdminItem) => void;
 }
 
+function formatearConteoMarca(
+  totalPerfumes: number,
+  totalCosmeticos: number,
+  enPerfumes: boolean,
+): string {
+  const etiquetaPerfume = totalPerfumes === 1 ? "fragancia" : "fragancias";
+  const etiquetaCosmetico = totalCosmeticos === 1 ? "cosmético" : "cosméticos";
+
+  if (totalPerfumes > 0 && totalCosmeticos > 0) {
+    return `${totalPerfumes} ${etiquetaPerfume} · ${totalCosmeticos} ${etiquetaCosmetico}`;
+  }
+  if (totalCosmeticos > 0 && !enPerfumes) {
+    return `${totalCosmeticos} ${etiquetaCosmetico} en catálogo`;
+  }
+  if (totalCosmeticos > 0) {
+    return `${totalCosmeticos} ${etiquetaCosmetico} · 0 fragancias`;
+  }
+  if (totalPerfumes > 0) {
+    return `${totalPerfumes} ${etiquetaPerfume} en catálogo`;
+  }
+  if (!enPerfumes) {
+    return "0 cosméticos registrados";
+  }
+  return "0 fragancias registradas en catálogo";
+}
+
 export default function BrandCard({
   marca,
   onAlternarEstado,
   onEditar,
   onSolicitarEliminar,
 }: BrandCardProps) {
-  const badge = getBadgeLinea(marca.tipo_comercial);
+  const enPerfumes = marca.en_perfumes !== false;
+  const badge = getBadgeLinea(marca.tipo_comercial, enPerfumes);
   const iniciales = marca.nombre.slice(0, 2).toUpperCase();
-  const totalProductos = Number(marca.total_productos ?? 0);
+  const totalPerfumes = Number(marca.total_productos ?? 0);
+  const totalCosmeticos = Number(marca.total_cosmeticos ?? 0);
+  const tieneVinculos = totalPerfumes + totalCosmeticos > 0;
+  const resumenVinculos = formatearConteoMarca(
+    totalPerfumes,
+    totalCosmeticos,
+    enPerfumes,
+  );
 
   return (
     <article className="brand-card">
@@ -38,21 +72,17 @@ export default function BrandCard({
           </span>
         </div>
 
-        {/* País de procedencia (solo si tiene valor asignado) */}
-        {marca.pais_origen?.trim() ? (
+        {/* País de procedencia (solo si aplica a perfumería y tiene valor asignado) */}
+        {enPerfumes && marca.pais_origen?.trim() ? (
           <p className="brand-card-origin">Origen: {marca.pais_origen}</p>
         ) : null}
 
-        {/* Contador de perfumes vinculados */}
+        {/* Contador de productos vinculados */}
         <div
-          className={`brand-card-count${totalProductos > 0 ? " has-products" : ""}`}
+          className={`brand-card-count${tieneVinculos ? " has-products" : ""}`}
         >
           <span className="brand-card-count-dot" />
-          <span>
-            {totalProductos === 1
-              ? "1 fragancia registrada en catálogo"
-              : `${totalProductos} fragancias registradas en catálogo`}
-          </span>
+          <span>{resumenVinculos}</span>
         </div>
       </div>
 
@@ -64,8 +94,8 @@ export default function BrandCard({
           className={`brand-status-btn${marca.activo ? " is-active" : ""}`}
           title={
             marca.activo
-              ? "Pausar firma en la tienda"
-              : "Activar firma en la tienda"
+              ? "Pausar marca en la tienda"
+              : "Activar marca en la tienda"
           }
         >
           <span className="brand-status-dot" />
@@ -77,7 +107,7 @@ export default function BrandCard({
             type="button"
             onClick={() => onEditar(marca)}
             className="brand-action-edit"
-            title="Editar firma"
+            title="Editar marca"
           >
             <Icon name="edit" size={13} />
             <span>Editar</span>
@@ -87,8 +117,8 @@ export default function BrandCard({
             type="button"
             onClick={() => onSolicitarEliminar(marca)}
             className="brand-action-delete"
-            title="Eliminar o reasignar firma"
-            aria-label={`Retirar casa ${marca.nombre}`}
+            title="Eliminar o reasignar marca"
+            aria-label={`Retirar marca ${marca.nombre}`}
           >
             <Icon name="trash" size={13} />
           </button>

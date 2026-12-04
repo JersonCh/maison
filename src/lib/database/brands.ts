@@ -8,13 +8,34 @@ import { normalizarTextoParaSlug, normalizarTipoComercial } from "./utils";
 
 /**
  * Obtiene la lista completa de marcas activas ordenadas alfabéticamente.
+ * Por defecto filtra solo casas de perfumería (`en_perfumes = 1`).
+ * Con `{ soloPerfumes: false }` devuelve todas las marcas activas (compartidas + cosméticos).
  */
 export async function obtenerMarcasDisponibles(
   db: D1Database,
+  opciones?: { soloPerfumes?: boolean },
 ): Promise<MarcaItem[]> {
-  const { results } = await db
-    .prepare("SELECT id, nombre, slug, tipo_comercial, pais_origen FROM marcas WHERE activo = 1 ORDER BY nombre ASC")
-    .all<any>();
+  const soloPerfumes = opciones?.soloPerfumes ?? true;
+  const queryBase =
+    "SELECT id, nombre, slug, tipo_comercial, pais_origen FROM marcas WHERE activo = 1";
+  const queryConFiltro = soloPerfumes
+    ? `${queryBase} AND COALESCE(en_perfumes, 1) = 1 ORDER BY nombre ASC`
+    : `${queryBase} ORDER BY nombre ASC`;
+
+  let results: any[] = [];
+  try {
+    ({ results } = await db.prepare(queryConFiltro).all<any>());
+  } catch (err: any) {
+    const msg = String(err?.message || err || "");
+    if (msg.includes("no such column") && msg.includes("en_perfumes")) {
+      ({ results } = await db
+        .prepare(`${queryBase} ORDER BY nombre ASC`)
+        .all<any>());
+    } else {
+      throw err;
+    }
+  }
+
   return results.map((r) => ({
     id: r.id,
     nombre: r.nombre,
@@ -25,30 +46,60 @@ export async function obtenerMarcasDisponibles(
 }
 
 /**
- * Obtiene la lista completa de marcas con el total de perfumes asociados
- * y su estado para el módulo de administración de Casas de Perfumería.
+ * Obtiene la lista completa de marcas (perfumería y exclusivas de cosméticos)
+ * con el total de perfumes y cosméticos asociados para administración.
  */
 export async function obtenerMarcasAdmin(
   db: D1Database,
 ): Promise<MarcaAdminItem[]> {
-  const { results } = await db
-    .prepare(
-      `SELECT 
-        m.id, 
-        m.nombre, 
-        m.slug, 
-        m.pais_origen, 
-        m.tipo_comercial, 
-        m.activo, 
-        m.created_at,
-        m.updated_at,
-        COUNT(p.id) AS total_productos
-      FROM marcas m
-      LEFT JOIN productos p ON p.marca_id = m.id
-      GROUP BY m.id
-      ORDER BY m.nombre ASC`
-    )
-    .all<any>();
+  let results: any[] = [];
+  try {
+    ({ results } = await db
+      .prepare(
+        `SELECT 
+          m.id, 
+          m.nombre, 
+          m.slug, 
+          m.pais_origen, 
+          m.tipo_comercial,
+          COALESCE(m.en_perfumes, 1) AS en_perfumes,
+          m.activo, 
+          m.created_at,
+          m.updated_at,
+          COUNT(DISTINCT p.id) AS total_productos,
+          COUNT(DISTINCT c.id) AS total_cosmeticos
+        FROM marcas m
+        LEFT JOIN productos p ON p.marca_id = m.id
+        LEFT JOIN cosmeticos c ON c.marca_id = m.id
+        GROUP BY m.id
+        ORDER BY m.nombre ASC`,
+      )
+      .all<any>());
+  } catch (err: any) {
+    const msg = String(err?.message || err || "");
+    if (msg.includes("no such table") || msg.includes("no such column")) {
+      ({ results } = await db
+        .prepare(
+          `SELECT 
+            m.id, 
+            m.nombre, 
+            m.slug, 
+            m.pais_origen, 
+            m.tipo_comercial, 
+            m.activo, 
+            m.created_at,
+            m.updated_at,
+            COUNT(p.id) AS total_productos
+          FROM marcas m
+          LEFT JOIN productos p ON p.marca_id = m.id
+          GROUP BY m.id
+          ORDER BY m.nombre ASC`,
+        )
+        .all<any>());
+    } else {
+      throw err;
+    }
+  }
 
   return results.map((r) => ({
     id: r.id,
@@ -56,8 +107,10 @@ export async function obtenerMarcasAdmin(
     slug: r.slug,
     pais_origen: r.pais_origen?.trim() ? r.pais_origen.trim() : null,
     tipo_comercial: normalizarTipoComercial(r.tipo_comercial),
+    en_perfumes: r.en_perfumes === undefined ? true : Boolean(r.en_perfumes),
     activo: Boolean(r.activo),
     total_productos: Number(r.total_productos) || 0,
+    total_cosmeticos: Number(r.total_cosmeticos) || 0,
     created_at: r.created_at,
     updated_at: r.updated_at,
   }));
@@ -69,18 +122,46 @@ async function insertarMarcaConRespaldoPais(
   slug: string,
   tipoComercial: CommercialType,
   paisOrigen: string | null,
+  enPerfumes = 1,
 ): Promise<void> {
   try {
     await db
-      .prepare("INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, activo) VALUES (?, ?, ?, ?, 1)")
-      .bind(nombre, slug, tipoComercial, paisOrigen)
+      .prepare(
+        "INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, en_perfumes, activo) VALUES (?, ?, ?, ?, ?, 1)",
+      )
+      .bind(nombre, slug, tipoComercial, paisOrigen, enPerfumes)
       .run();
   } catch (err: any) {
     const msg = String(err?.message || err || "");
+    if (msg.includes("no such column") && msg.includes("en_perfumes")) {
+      try {
+        await db
+          .prepare(
+            "INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, activo) VALUES (?, ?, ?, ?, 1)",
+          )
+          .bind(nombre, slug, tipoComercial, paisOrigen)
+          .run();
+        return;
+      } catch (innerErr: any) {
+        const innerMsg = String(innerErr?.message || innerErr || "");
+        if (paisOrigen === null && innerMsg.includes("NOT NULL") && innerMsg.includes("pais_origen")) {
+          await db
+            .prepare(
+              "INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, activo) VALUES (?, ?, ?, '', 1)",
+            )
+            .bind(nombre, slug, tipoComercial)
+            .run();
+          return;
+        }
+        throw innerErr;
+      }
+    }
     if (paisOrigen === null && msg.includes("NOT NULL") && msg.includes("pais_origen")) {
       await db
-        .prepare("INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, activo) VALUES (?, ?, ?, '', 1)")
-        .bind(nombre, slug, tipoComercial)
+        .prepare(
+          "INSERT INTO marcas (nombre, slug, tipo_comercial, pais_origen, en_perfumes, activo) VALUES (?, ?, ?, '', ?, 1)",
+        )
+        .bind(nombre, slug, tipoComercial, enPerfumes)
         .run();
       return;
     }
@@ -96,19 +177,48 @@ async function actualizarMarcaConRespaldoPais(
   tipoComercial: CommercialType,
   paisOrigen: string | null,
   activo: number,
+  enPerfumes?: number,
 ): Promise<void> {
+  const tieneEnPerfumes = enPerfumes === 0 || enPerfumes === 1;
+
   try {
-    await db
-      .prepare("UPDATE marcas SET nombre = ?, slug = ?, tipo_comercial = ?, pais_origen = ?, activo = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-      .bind(nombre, slug, tipoComercial, paisOrigen, activo, id)
-      .run();
+    if (tieneEnPerfumes) {
+      await db
+        .prepare(
+          "UPDATE marcas SET nombre = ?, slug = ?, tipo_comercial = ?, pais_origen = ?, en_perfumes = ?, activo = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        )
+        .bind(nombre, slug, tipoComercial, paisOrigen, enPerfumes, activo, id)
+        .run();
+    } else {
+      await db
+        .prepare(
+          "UPDATE marcas SET nombre = ?, slug = ?, tipo_comercial = ?, pais_origen = ?, activo = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        )
+        .bind(nombre, slug, tipoComercial, paisOrigen, activo, id)
+        .run();
+    }
   } catch (err: any) {
     const msg = String(err?.message || err || "");
+    if (tieneEnPerfumes && msg.includes("no such column") && msg.includes("en_perfumes")) {
+      await actualizarMarcaConRespaldoPais(db, id, nombre, slug, tipoComercial, paisOrigen, activo);
+      return;
+    }
     if (paisOrigen === null && msg.includes("NOT NULL") && msg.includes("pais_origen")) {
-      await db
-        .prepare("UPDATE marcas SET nombre = ?, slug = ?, tipo_comercial = ?, pais_origen = '', activo = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-        .bind(nombre, slug, tipoComercial, activo, id)
-        .run();
+      if (tieneEnPerfumes) {
+        await db
+          .prepare(
+            "UPDATE marcas SET nombre = ?, slug = ?, tipo_comercial = ?, pais_origen = '', en_perfumes = ?, activo = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+          )
+          .bind(nombre, slug, tipoComercial, enPerfumes, activo, id)
+          .run();
+      } else {
+        await db
+          .prepare(
+            "UPDATE marcas SET nombre = ?, slug = ?, tipo_comercial = ?, pais_origen = '', activo = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+          )
+          .bind(nombre, slug, tipoComercial, activo, id)
+          .run();
+      }
       return;
     }
     throw err;
@@ -116,7 +226,7 @@ async function actualizarMarcaConRespaldoPais(
 }
 
 /**
- * Registra una nueva casa de perfumería en el catálogo.
+ * Registra una nueva marca o casa en el catálogo (evitando duplicados por nombre o slug).
  */
 export async function crearMarcaAdmin(
   db: D1Database,
@@ -125,26 +235,55 @@ export async function crearMarcaAdmin(
     slug?: string;
     tipo_comercial: CommercialType;
     pais_origen?: string;
+    en_perfumes?: boolean;
   },
 ): Promise<number> {
   const nombreLimpio = datos.nombre.trim();
-  if (!nombreLimpio) throw new Error("El nombre de la casa de perfumería es obligatorio.");
+  if (!nombreLimpio) throw new Error("El nombre de la marca es obligatorio.");
 
   const slugBase = datos.slug?.trim() || nombreLimpio;
   const slug = normalizarTextoParaSlug(slugBase);
   const tipoComercial = normalizarTipoComercial(datos.tipo_comercial);
   const paisOrigen = datos.pais_origen?.trim() || null;
+  const enPerfumes = datos.en_perfumes !== false ? 1 : 0;
 
-  const existente = await db
-    .prepare("SELECT id, nombre FROM marcas WHERE LOWER(nombre) = LOWER(?) OR slug = ? LIMIT 1")
-    .bind(nombreLimpio, slug)
-    .first<{ id: number; nombre: string }>();
-
-  if (existente) {
-    throw new Error(`Ya existe una casa de perfumería registrada con el nombre "${existente.nombre}".`);
+  let existente: { id: number; nombre: string; en_perfumes?: number | null } | null = null;
+  try {
+    existente = await db
+      .prepare("SELECT id, nombre, en_perfumes FROM marcas WHERE LOWER(nombre) = LOWER(?) OR slug = ? LIMIT 1")
+      .bind(nombreLimpio, slug)
+      .first<{ id: number; nombre: string; en_perfumes?: number | null }>();
+  } catch {
+    existente = await db
+      .prepare("SELECT id, nombre FROM marcas WHERE LOWER(nombre) = LOWER(?) OR slug = ? LIMIT 1")
+      .bind(nombreLimpio, slug)
+      .first<{ id: number; nombre: string }>();
   }
 
-  await insertarMarcaConRespaldoPais(db, nombreLimpio, slug, tipoComercial, paisOrigen);
+  if (existente) {
+    // Si existía solo para cosméticos y ahora se registra en perfumería, habilitarla también en perfumería
+    if (enPerfumes === 1 && existente.en_perfumes === 0) {
+      await db
+        .prepare(
+          "UPDATE marcas SET en_perfumes = 1, tipo_comercial = ?, pais_origen = COALESCE(?, pais_origen), activo = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+        )
+        .bind(tipoComercial, paisOrigen, existente.id)
+        .run();
+      return existente.id;
+    }
+    throw new Error(
+      `Ya existe la marca "${existente.nombre}" en el catálogo. Selecciónala directamente de la lista.`,
+    );
+  }
+
+  await insertarMarcaConRespaldoPais(
+    db,
+    nombreLimpio,
+    slug,
+    tipoComercial,
+    paisOrigen,
+    enPerfumes,
+  );
 
   const nueva = await db
     .prepare("SELECT last_insert_rowid() AS id")
@@ -166,16 +305,31 @@ export async function actualizarMarcaAdmin(
     tipo_comercial: CommercialType;
     pais_origen?: string;
     activo?: boolean;
+    en_perfumes?: boolean;
   },
 ): Promise<void> {
   const nombreLimpio = datos.nombre.trim();
-  if (!nombreLimpio) throw new Error("El nombre de la casa de perfumería es obligatorio.");
+  if (!nombreLimpio) throw new Error("El nombre de la marca es obligatorio.");
 
   const slugBase = datos.slug?.trim() || nombreLimpio;
   const slug = normalizarTextoParaSlug(slugBase);
   const tipoComercial = normalizarTipoComercial(datos.tipo_comercial);
   const paisOrigen = datos.pais_origen?.trim() || null;
   const activo = datos.activo !== undefined ? (datos.activo ? 1 : 0) : 1;
+  const enPerfumes =
+    datos.en_perfumes !== undefined ? (datos.en_perfumes ? 1 : 0) : undefined;
+
+  if (enPerfumes === 0) {
+    const conteoPerfumes = await db
+      .prepare("SELECT COUNT(*) AS total FROM productos WHERE marca_id = ?")
+      .bind(id)
+      .first<{ total: number }>();
+    if ((conteoPerfumes?.total || 0) > 0) {
+      throw new Error(
+        `No puedes marcar "${nombreLimpio}" como exclusiva de cosméticos porque tiene ${conteoPerfumes?.total} perfume(s) asociados.`,
+      );
+    }
+  }
 
   const colision = await db
     .prepare("SELECT id, nombre FROM marcas WHERE (LOWER(nombre) = LOWER(?) OR slug = ?) AND id != ? LIMIT 1")
@@ -183,7 +337,7 @@ export async function actualizarMarcaAdmin(
     .first<{ id: number; nombre: string }>();
 
   if (colision) {
-    throw new Error(`Ya existe otra casa de perfumería registrada con el nombre "${colision.nombre}".`);
+    throw new Error(`Ya existe otra marca registrada con el nombre "${colision.nombre}".`);
   }
 
   const previa = await db
@@ -191,7 +345,16 @@ export async function actualizarMarcaAdmin(
     .bind(id)
     .first<{ tipo_comercial: string }>();
 
-  await actualizarMarcaConRespaldoPais(db, id, nombreLimpio, slug, tipoComercial, paisOrigen, activo);
+  await actualizarMarcaConRespaldoPais(
+    db,
+    id,
+    nombreLimpio,
+    slug,
+    tipoComercial,
+    paisOrigen,
+    activo,
+    enPerfumes,
+  );
 
   // Sincronizar categorías en lote si cambió la línea comercial
   if (previa && previa.tipo_comercial !== tipoComercial) {
@@ -225,20 +388,35 @@ export async function eliminarMarcaAdmin(
   id: number,
   reasignarAMarcaId?: number,
 ): Promise<{ totalReasignados: number }> {
-  const conteo = await db
+  const conteoPerfumes = await db
     .prepare("SELECT COUNT(*) AS total FROM productos WHERE marca_id = ?")
     .bind(id)
     .first<{ total: number }>();
 
-  const totalProductos = conteo?.total || 0;
+  let totalCosmeticos = 0;
+  try {
+    const conteoCosmeticos = await db
+      .prepare("SELECT COUNT(*) AS total FROM cosmeticos WHERE marca_id = ?")
+      .bind(id)
+      .first<{ total: number }>();
+    totalCosmeticos = conteoCosmeticos?.total || 0;
+  } catch {
+    totalCosmeticos = 0;
+  }
+
+  const totalProductos = (conteoPerfumes?.total || 0) + totalCosmeticos;
 
   if (totalProductos > 0) {
     if (!reasignarAMarcaId) {
-      throw new Error(`Esta casa tiene ${totalProductos} ${totalProductos === 1 ? "fragancia asociada" : "fragancias asociadas"}. Selecciona otra casa para reasignar sus productos antes de eliminarla.`);
+      throw new Error(
+        `Esta marca tiene ${totalProductos} ${
+          totalProductos === 1 ? "producto asociado" : "productos asociados"
+        } (entre perfumes y cosméticos). Selecciona otra marca para reasignarlos antes de eliminarla.`,
+      );
     }
 
     if (reasignarAMarcaId === id) {
-      throw new Error("No puedes reasignar los perfumes a la misma casa que vas a retirar.");
+      throw new Error("No puedes reasignar los productos a la misma marca que vas a retirar.");
     }
 
     const destino = await db
@@ -247,26 +425,34 @@ export async function eliminarMarcaAdmin(
       .first<{ id: number; nombre: string; tipo_comercial: string }>();
 
     if (!destino) {
-      throw new Error("La casa de destino seleccionada no existe en el catálogo.");
+      throw new Error("La marca de destino seleccionada no existe en el catálogo.");
     }
 
-    // Reasignación atómica y eliminación de la marca
-    await db.batch([
+    const lote: ReturnType<D1Database["prepare"]>[] = [
       db.prepare("UPDATE productos SET marca_id = ? WHERE marca_id = ?").bind(destino.id, id),
       db.prepare(
         `DELETE FROM producto_categorias 
          WHERE producto_id IN (SELECT id FROM productos WHERE marca_id = ?)
-           AND categoria_id IN (SELECT id FROM categorias WHERE slug IN ('disenador', 'arabe', 'nicho'))`
+           AND categoria_id IN (SELECT id FROM categorias WHERE slug IN ('disenador', 'arabe', 'nicho'))`,
       ).bind(destino.id),
       db.prepare(
         `INSERT OR IGNORE INTO producto_categorias (producto_id, categoria_id)
          SELECT p.id, c.id
          FROM productos p
          JOIN categorias c ON c.slug = ?
-         WHERE p.marca_id = ?`
+         WHERE p.marca_id = ?`,
       ).bind(destino.tipo_comercial, destino.id),
-      db.prepare("DELETE FROM marcas WHERE id = ?").bind(id),
-    ]);
+    ];
+
+    if (totalCosmeticos > 0) {
+      lote.push(
+        db.prepare("UPDATE cosmeticos SET marca_id = ? WHERE marca_id = ?").bind(destino.id, id),
+      );
+    }
+
+    lote.push(db.prepare("DELETE FROM marcas WHERE id = ?").bind(id));
+
+    await db.batch(lote);
 
     return { totalReasignados: totalProductos };
   }
