@@ -8,6 +8,7 @@ import { formatPrice, formatDiscount } from "@/lib/formatters";
 import { addToCart } from "@/features/cart/cartStore";
 import Icon from "@/components/ui/Icon";
 import CatalogPagination from "@/components/ui/CatalogPagination";
+import CatalogToolbar from "@/components/ui/CatalogToolbar";
 import FilterSelect, { type FilterSelectOption } from "@/components/ui/FilterSelect";
 
 const SORT_OPTIONS: FilterSelectOption[] = [
@@ -229,54 +230,25 @@ export default function CosmeticsBrowser({
         </p>
       </div>
 
-      <div className="catalog-toolbar">
-        <div className="catalog-search">
-          <Icon name="search" />
-          <input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Buscar cosmético o marca"
-          />
-          {searchInput && (
-            <button
-              type="button"
-              className="search-clear-btn"
-              onClick={() => {
-                setSearchInput("");
-                setSearch("");
-                setCurrentPage(1);
-              }}
-              aria-label="Borrar búsqueda"
-            >
-              <Icon name="close" size={13} />
-            </button>
-          )}
-        </div>
-
-        <button
-          className="filter-mobile"
-          onClick={() => setFiltersOpen(true)}
-          type="button"
-        >
-          <Icon name="filter" /> Filtros
-          {hasActiveFilters && <span className="filter-dot-active" />}
-        </button>
-
-        <div className="sort">
-          <span>Ordenar por</span>
-          <FilterSelect
-            variant="sort"
-            align="right"
-            ariaLabel="Ordenar cosméticos"
-            value={sort}
-            options={SORT_OPTIONS}
-            onChange={(val) => {
-              setSort(val);
-              setCurrentPage(1);
-            }}
-          />
-        </div>
-      </div>
+      <CatalogToolbar
+        searchInput={searchInput}
+        onSearchInputChange={setSearchInput}
+        onClearSearch={() => {
+          setSearchInput("");
+          setSearch("");
+          setCurrentPage(1);
+        }}
+        searchPlaceholder="Buscar cosmético o marca"
+        hasActiveFilters={hasActiveFilters}
+        onOpenFilters={() => setFiltersOpen(true)}
+        sort={sort}
+        sortOptions={SORT_OPTIONS}
+        sortAriaLabel="Ordenar cosméticos"
+        onSortChange={(val) => {
+          setSort(val);
+          setCurrentPage(1);
+        }}
+      />
 
       <div className="catalog-layout">
         <aside className={`filters ${filtersOpen ? "open" : ""}`}>

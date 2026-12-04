@@ -60,6 +60,56 @@ function validarFormularioCosmetico(
   return null;
 }
 
+function CosmeticToggleCard({
+  id,
+  checked,
+  onChange,
+  title,
+  subtitle,
+}: Readonly<{
+  id: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  title: string;
+  subtitle: string;
+}>) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "12px",
+        padding: "10px 12px",
+        borderRadius: "8px",
+        border: "1px solid var(--border, #e7e2d8)",
+        background: checked ? "rgba(215, 173, 87, 0.06)" : "transparent",
+      }}
+    >
+      <label htmlFor={id} style={{ cursor: "pointer", flex: 1 }}>
+        <strong
+          style={{ display: "block", fontSize: "13px", color: "var(--ink)" }}
+        >
+          {title}
+        </strong>
+        <small style={{ color: "var(--muted)", fontSize: "11px" }}>
+          {subtitle}
+        </small>
+      </label>
+      <span className="toggle-switch" style={{ flexShrink: 0 }}>
+        <input
+          id={id}
+          type="checkbox"
+          aria-label={title}
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span className="toggle-slider" />
+      </span>
+    </div>
+  );
+}
+
 export default function CosmeticFormPage({
   initialCosmetic,
   marcasDisponibles,
@@ -821,79 +871,23 @@ export default function CosmeticFormPage({
                 marginBottom: "18px",
               }}
             >
-              <label
-                htmlFor="cosmetic-activo-toggle"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  cursor: "pointer",
-                  padding: "10px 12px",
-                  borderRadius: "8px",
-                  border: "1px solid var(--border, #e7e2d8)",
-                  background: activo ? "rgba(215, 173, 87, 0.06)" : "transparent",
-                }}
-              >
-                <div>
-                  <strong
-                    style={{ display: "block", fontSize: "13px", color: "var(--ink)" }}
-                  >
-                    {activo ? "Visible en catálogo" : "Borrador (Oculto)"}
-                  </strong>
-                  <small style={{ color: "var(--muted)", fontSize: "11px" }}>
-                    {activo
-                      ? "Publicado en /cosmeticos."
-                      : "Oculto para clientes."}
-                  </small>
-                </div>
-                <span className="toggle-switch" style={{ flexShrink: 0 }}>
-                  <input
-                    id="cosmetic-activo-toggle"
-                    type="checkbox"
-                    checked={activo}
-                    onChange={(e) => setActivo(e.target.checked)}
-                  />
-                  <span className="toggle-slider" />
-                </span>
-              </label>
+              <CosmeticToggleCard
+                id="cosmetic-activo-toggle"
+                checked={activo}
+                onChange={setActivo}
+                title={activo ? "Visible en catálogo" : "Borrador (Oculto)"}
+                subtitle={
+                  activo ? "Publicado en /cosmeticos." : "Oculto para clientes."
+                }
+              />
 
-              <label
-                htmlFor="cosmetic-destacado-toggle"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  cursor: "pointer",
-                  padding: "10px 12px",
-                  borderRadius: "8px",
-                  border: "1px solid var(--border, #e7e2d8)",
-                  background: esDestacado
-                    ? "rgba(215, 173, 87, 0.06)"
-                    : "transparent",
-                }}
-              >
-                <div>
-                  <strong
-                    style={{ display: "block", fontSize: "13px", color: "var(--ink)" }}
-                  >
-                    Selección Destacada
-                  </strong>
-                  <small style={{ color: "var(--muted)", fontSize: "11px" }}>
-                    Priorizar en la colección de cosméticos.
-                  </small>
-                </div>
-                <span className="toggle-switch" style={{ flexShrink: 0 }}>
-                  <input
-                    id="cosmetic-destacado-toggle"
-                    type="checkbox"
-                    checked={esDestacado}
-                    onChange={(e) => setEsDestacado(e.target.checked)}
-                  />
-                  <span className="toggle-slider" />
-                </span>
-              </label>
+              <CosmeticToggleCard
+                id="cosmetic-destacado-toggle"
+                checked={esDestacado}
+                onChange={setEsDestacado}
+                title="Selección Destacada"
+                subtitle="Priorizar en la colección de cosméticos."
+              />
             </div>
 
             <div className="form-grid" style={{ marginBottom: "18px" }}>

@@ -149,7 +149,7 @@
   letter-spacing: .08em;
   text-transform: uppercase;
   transform: translateY(60px);
-  transition: .3s ease;
+  transition: transform 0.3s ease, background-color 0.2s ease;
 }
 
 .product-card:hover .quick-add {
@@ -605,7 +605,8 @@
 
   .maison-select-trigger,
   .maison-select-chevron,
-  .maison-select-option {
+  .maison-select-option,
+  .quick-add {
     transition: none;
   }
 }
