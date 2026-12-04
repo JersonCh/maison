@@ -6,6 +6,7 @@ interface CsvModalFooterProps {
   onClose: () => void;
   onVolverAPaso1: () => void;
   importando: boolean;
+  progresoImportacion?: string | null;
   cantidadAImportar: number;
   onEjecutarImportacion: () => void;
   onCerrarYFinalizar: () => void;
@@ -16,10 +17,11 @@ export function CsvModalFooter({
   onClose,
   onVolverAPaso1,
   importando,
+  progresoImportacion,
   cantidadAImportar,
   onEjecutarImportacion,
   onCerrarYFinalizar,
-}: CsvModalFooterProps) {
+}: Readonly<CsvModalFooterProps>) {
   return (
     <div
       style={{
@@ -70,7 +72,7 @@ export function CsvModalFooter({
             {importando ? (
               <>
                 <SpinnerIcon size={14} color="currentColor" />
-                <span>Guardando en el catálogo...</span>
+                <span>{progresoImportacion || "Guardando en el catálogo..."}</span>
               </>
             ) : (
               <>
