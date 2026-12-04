@@ -69,7 +69,7 @@ export default function CosmeticsBrowser({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams();
-    if (category) params.set("categoria", category);
+    if (category) params.set("tipo", category);
     if (brand) params.set("marca", brand);
     if (search.trim()) params.set("q", search.trim());
     if (currentPage > 1) params.set("pagina", String(currentPage));
@@ -77,6 +77,16 @@ export default function CosmeticsBrowser({
     const nextUrl = qs ? `/cosmeticos?${qs}` : "/cosmeticos";
     window.history.replaceState(null, "", nextUrl);
   }, [category, brand, search, currentPage]);
+
+  const availableCategories = useMemo(() => {
+    const present = new Set<string>(
+      initialCosmetics.map((c) => c.category),
+    );
+    if (category) {
+      present.add(category);
+    }
+    return COSMETIC_CATEGORIES.filter((cat) => present.has(cat));
+  }, [initialCosmetics, category]);
 
   const brands = useMemo(() => {
     return Array.from(
@@ -270,36 +280,38 @@ export default function CosmeticsBrowser({
             </button>
           </div>
 
-          <div className="filter-group">
-            <div className="filter-group-head">
-              <span>Categoría</span>
-              <button
-                type="button"
-                className={`size-pill size-pill-all ${category === "" ? "active" : ""}`}
-                onClick={() => {
-                  setCategory("");
-                  setCurrentPage(1);
-                }}
-              >
-                Todas
-              </button>
-            </div>
-            <div className="size-pills-grid">
-              {COSMETIC_CATEGORIES.map((cat) => (
+          {availableCategories.length > 0 && (
+            <div className="filter-group">
+              <div className="filter-group-head">
+                <span>Tipo de producto</span>
                 <button
-                  key={cat}
                   type="button"
-                  className={`size-pill ${category === cat ? "active" : ""}`}
+                  className={`size-pill size-pill-all ${category === "" ? "active" : ""}`}
                   onClick={() => {
-                    setCategory(category === cat ? "" : cat);
+                    setCategory("");
                     setCurrentPage(1);
                   }}
                 >
-                  {cat}
+                  Todos
                 </button>
-              ))}
+              </div>
+              <div className="size-pills-grid">
+                {availableCategories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`size-pill ${category === cat ? "active" : ""}`}
+                    onClick={() => {
+                      setCategory(category === cat ? "" : cat);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="filter-group">
             <label htmlFor="cosmetic-filter-brand">Marca</label>

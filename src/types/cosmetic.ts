@@ -1,12 +1,36 @@
 export const COSMETIC_CATEGORIES = [
-  "Labios",
-  "Rostro",
-  "Ojos y Cejas",
-  "Cuidado",
-  "Otros",
+  "Labiales",
+  "Rubores",
+  "Bases y Correctores",
+  "Polvos e Iluminadores",
+  "Delineadores",
+  "Cejas",
+  "Sombras y Máscaras",
+  "Skincare",
+  "Sets y Accesorios",
 ] as const;
 
 export type CosmeticCategory = (typeof COSMETIC_CATEGORIES)[number];
+
+const LEGACY_CATEGORY_MAP: Record<string, CosmeticCategory> = {
+  Labios: "Labiales",
+  Rostro: "Rubores",
+  "Ojos y Cejas": "Cejas",
+  Cuidado: "Skincare",
+  Otros: "Sets y Accesorios",
+};
+
+export function normalizarCategoriaCosmetico(
+  valor?: string | null,
+): CosmeticCategory {
+  if (valor && (COSMETIC_CATEGORIES as readonly string[]).includes(valor)) {
+    return valor as CosmeticCategory;
+  }
+  if (valor && valor in LEGACY_CATEGORY_MAP) {
+    return LEGACY_CATEGORY_MAP[valor];
+  }
+  return "Labiales";
+}
 
 export type CosmeticLabel =
   | "ninguna"

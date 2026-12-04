@@ -1,18 +1,10 @@
 import {
-  COSMETIC_CATEGORIES,
+  normalizarCategoriaCosmetico,
   type CosmeticAdminItem,
-  type CosmeticCategory,
   type CosmeticLabel,
   type DatosFormularioCosmetico,
 } from "@/types/cosmetic";
 import { normalizarTextoParaSlug } from "./utils";
-
-function normalizarCategoria(valor?: string | null): CosmeticCategory {
-  if (valor && (COSMETIC_CATEGORIES as readonly string[]).includes(valor)) {
-    return valor as CosmeticCategory;
-  }
-  return "Rostro";
-}
 
 function normalizarEtiqueta(valor?: string | null): CosmeticLabel {
   if (
@@ -155,7 +147,7 @@ export async function obtenerCosmeticosParaAdmin(
         marca: String(fila.marca || ""),
         nombre: String(fila.nombre || ""),
         slug: String(fila.slug || ""),
-        categoria: normalizarCategoria(fila.categoria),
+        categoria: normalizarCategoriaCosmetico(fila.categoria),
         precio,
         precio_referencia: precioRef,
         descripcion: String(fila.descripcion || ""),
@@ -182,7 +174,7 @@ export async function crearNuevoCosmeticoEnDb(
 ): Promise<number> {
   const marca = await obtenerMarcaPorId(db, Number(datos.marca_id));
   const nombre = datos.nombre.trim();
-  const categoria = normalizarCategoria(datos.categoria);
+  const categoria = normalizarCategoriaCosmetico(datos.categoria);
   const slugFinal = await generarSlugUnicoCosmetico(
     db,
     marca.nombre,
@@ -247,7 +239,7 @@ export async function actualizarCosmeticoEnDb(
 ): Promise<void> {
   const marca = await obtenerMarcaPorId(db, Number(datos.marca_id));
   const nombre = datos.nombre.trim();
-  const categoria = normalizarCategoria(datos.categoria);
+  const categoria = normalizarCategoriaCosmetico(datos.categoria);
   const slugFinal = await generarSlugUnicoCosmetico(
     db,
     marca.nombre,

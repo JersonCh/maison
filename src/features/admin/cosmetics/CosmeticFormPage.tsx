@@ -73,7 +73,7 @@ export default function CosmeticFormPage({
   );
 
   const [categoria, setCategoria] = useState<CosmeticCategory>(
-    initialCosmetic?.categoria || "Rostro",
+    initialCosmetic?.categoria || "Labiales",
   );
   const [precio, setPrecio] = useState<number | "">(
     initialCosmetic?.precio ?? "",
@@ -597,7 +597,7 @@ export default function CosmeticFormPage({
                       color: "var(--ink)",
                     }}
                   >
-                    Categoría *
+                    Tipo de producto *
                   </label>
                 </div>
                 <select

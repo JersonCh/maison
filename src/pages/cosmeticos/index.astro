@@ -7,7 +7,10 @@ export const prerender = false;
 
 const db = Astro.locals.runtime?.env?.DB;
 const allCosmetics = await obtenerCosmeticosTienda(db);
-const categoryParam = Astro.url.searchParams.get("categoria") || "";
+const categoryParam =
+  Astro.url.searchParams.get("tipo") ||
+  Astro.url.searchParams.get("categoria") ||
+  "";
 const brandParam = Astro.url.searchParams.get("marca") || "";
 const queryParam = Astro.url.searchParams.get("q") || "";
 const pageParamRaw =

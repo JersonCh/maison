@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS cosmeticos (
     marca_id INTEGER NOT NULL REFERENCES marcas(id) ON DELETE RESTRICT,
     nombre TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
-    categoria TEXT NOT NULL DEFAULT 'Rostro' CHECK(categoria IN ('Labios', 'Rostro', 'Ojos y Cejas', 'Cuidado', 'Otros')),
+    categoria TEXT NOT NULL DEFAULT 'Labiales',
     precio_centimos INTEGER NOT NULL CHECK(precio_centimos >= 0),
     precio_referencia_centimos INTEGER CHECK(precio_referencia_centimos IS NULL OR precio_referencia_centimos >= 0),
     descripcion TEXT,

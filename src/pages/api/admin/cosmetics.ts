@@ -26,7 +26,7 @@ function validarDatosCosmetico(datos: DatosFormularioCosmetico): string | null {
     !datos.categoria ||
     !(COSMETIC_CATEGORIES as readonly string[]).includes(datos.categoria)
   ) {
-    return "Debes seleccionar una categoría válida.";
+    return "Debes seleccionar un tipo de producto válido.";
   }
 
   const precio = Number(datos.precio || 0);

@@ -247,7 +247,7 @@ export default function CosmeticsTable({
               fontWeight: filtroCategoria !== "todos" ? 600 : "normal",
             }}
           >
-            <option value="todos">Todas las categorías</option>
+            <option value="todos">Todos los tipos</option>
             {COSMETIC_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
@@ -369,7 +369,7 @@ export default function CosmeticsTable({
           style={{ gridTemplateColumns: "2.3fr 1fr 1fr .7fr .7fr .8fr" }}
         >
           <span>Cosmético</span>
-          <span>Categoría</span>
+          <span>Tipo de producto</span>
           <span>Precio (S/)</span>
           <span>Fotos</span>
           <span>Estado</span>

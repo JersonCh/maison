@@ -1,18 +1,10 @@
 import {
-  COSMETIC_CATEGORIES,
+  normalizarCategoriaCosmetico,
   type Cosmetic,
-  type CosmeticCategory,
   type CosmeticLabel,
 } from "@/types/cosmetic";
 
 const DEFAULT_COSMETIC_IMAGE = "/assets/imagenxdefecto.svg";
-
-function normalizarCategoriaCosmetico(valor?: string | null): CosmeticCategory {
-  if (valor && (COSMETIC_CATEGORIES as readonly string[]).includes(valor)) {
-    return valor as CosmeticCategory;
-  }
-  return "Otros";
-}
 
 function normalizarEtiquetaCosmetico(valor?: string | null): CosmeticLabel {
   if (
