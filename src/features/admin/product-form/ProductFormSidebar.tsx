@@ -38,12 +38,12 @@ function SidebarToggleItem({
   onChange,
   title,
   description,
-}: {
+}: Readonly<{
   checked: boolean;
   onChange: (v: boolean) => void;
   title: string;
   description: string;
-}) {
+}>) {
   return (
     <label
       style={{

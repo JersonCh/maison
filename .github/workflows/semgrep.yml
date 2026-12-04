@@ -17,7 +17,7 @@ jobs:
       security-events: write
 
     container:
-      image: semgrep/semgrep:latest
+      image: semgrep/semgrep:1.102.0
 
     if: (github.actor != 'dependabot[bot]')
 

@@ -38,13 +38,35 @@ function obtenerTextoBotonCosmetico(
   return activo ? "✓ Publicar cosmético" : "Guardar como borrador";
 }
 
+function validarFormularioCosmetico(
+  marcaId: number,
+  listaMarcas: MarcaItem[],
+  nombre: string,
+  precioNum: number,
+  refNum: number,
+): string | null {
+  if (!marcaId || !listaMarcas.some((m) => m.id === marcaId)) {
+    return "Debes seleccionar una marca o crear una nueva.";
+  }
+  if (!nombre.trim()) {
+    return "El nombre del cosmético es obligatorio.";
+  }
+  if (!Number.isFinite(precioNum) || precioNum <= 0) {
+    return "Ingresa un precio de venta válido mayor a S/ 0.";
+  }
+  if (refNum > 0 && refNum <= precioNum) {
+    return `El precio referencial debe ser mayor al precio de venta (S/ ${precioNum}).`;
+  }
+  return null;
+}
+
 export default function CosmeticFormPage({
   initialCosmetic,
   marcasDisponibles,
   onBack,
   onSuccess,
   onReloadMetadata,
-}: CosmeticFormProps) {
+}: Readonly<CosmeticFormProps>) {
   const esEdicion = Boolean(initialCosmetic?.id);
   const inputNombreRef = useRef<HTMLInputElement>(null);
 
@@ -300,30 +322,17 @@ export default function CosmeticFormPage({
     setErrorValidacion("");
     setMensajeExitoTemporal(null);
 
-    if (!marcaId || !listaMarcas.some((m) => m.id === marcaId)) {
-      setErrorValidacion("Debes seleccionar una marca o crear una nueva.");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    if (!nombre.trim()) {
-      setErrorValidacion("El nombre del cosmético es obligatorio.");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
     const precioNum = Number(precio || 0);
-    if (!Number.isFinite(precioNum) || precioNum <= 0) {
-      setErrorValidacion("Ingresa un precio de venta válido mayor a S/ 0.");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
     const refNum = Number(precioReferencia || 0);
-    if (refNum > 0 && refNum <= precioNum) {
-      setErrorValidacion(
-        `El precio referencial debe ser mayor al precio de venta (S/ ${precioNum}).`,
-      );
+    const mensajeError = validarFormularioCosmetico(
+      marcaId,
+      listaMarcas,
+      nombre,
+      precioNum,
+      refNum,
+    );
+    if (mensajeError) {
+      setErrorValidacion(mensajeError);
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -630,7 +639,7 @@ export default function CosmeticFormPage({
                   <div className="permalink-url-wrapper">
                     <span>Enlace permanente:&nbsp;</span>
                     <code>
-                      https://maison.pe/cosmeticos/
+                      {"https://maison.pe/cosmeticos/"}
                       <strong>{slug || "nuevo-cosmetico"}</strong>
                     </code>
                   </div>
@@ -813,6 +822,7 @@ export default function CosmeticFormPage({
               }}
             >
               <label
+                htmlFor="cosmetic-activo-toggle"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -839,6 +849,7 @@ export default function CosmeticFormPage({
                 </div>
                 <span className="toggle-switch" style={{ flexShrink: 0 }}>
                   <input
+                    id="cosmetic-activo-toggle"
                     type="checkbox"
                     checked={activo}
                     onChange={(e) => setActivo(e.target.checked)}
@@ -848,6 +859,7 @@ export default function CosmeticFormPage({
               </label>
 
               <label
+                htmlFor="cosmetic-destacado-toggle"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -874,6 +886,7 @@ export default function CosmeticFormPage({
                 </div>
                 <span className="toggle-switch" style={{ flexShrink: 0 }}>
                   <input
+                    id="cosmetic-destacado-toggle"
                     type="checkbox"
                     checked={esDestacado}
                     onChange={(e) => setEsDestacado(e.target.checked)}

@@ -20,7 +20,7 @@ interface Props {
 export default function CommercialCategoriesCarousel({
   categories,
   intervalMs = 3200,
-}: Props) {
+}: Readonly<Props>) {
   const total = categories.length;
   // Duplicamos las tarjetas para lograr un bucle circular infinito fluido sin saltos visuales
   const extendedCategories = [...categories, ...categories];

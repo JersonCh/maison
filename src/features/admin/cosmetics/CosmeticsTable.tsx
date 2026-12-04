@@ -4,9 +4,9 @@ import {
   obtenerEtiquetaCosmeticoTexto,
   type CosmeticAdminItem,
 } from "@/types/cosmetic";
-import { generarPaginasVisibles } from "@/lib/pagination";
 import { formatPrice } from "@/lib/formatters";
 import Icon from "@/components/ui/Icon";
+import AdminPagination from "@/components/admin/AdminPagination";
 
 interface Props {
   cosmetics: CosmeticAdminItem[];
@@ -28,13 +28,47 @@ function esFotoPendienteCosmetico(c: CosmeticAdminItem): boolean {
   );
 }
 
+function formatearConteoFotos(total: number): string {
+  return total === 1 ? "1 foto" : `${total} fotos`;
+}
+
+function cumpleFiltrosCosmetico(
+  c: CosmeticAdminItem,
+  filtros: {
+    query: string;
+    categoria: string;
+    marca: string;
+    estado: string;
+    fotos: string;
+  },
+): boolean {
+  const { query, categoria, marca, estado, fotos } = filtros;
+  if (
+    query &&
+    !`${c.marca} ${c.nombre} ${c.categoria} ${c.descripcion}`
+      .toLowerCase()
+      .includes(query)
+  ) {
+    return false;
+  }
+  if (categoria !== "todos" && c.categoria !== categoria) return false;
+  if (marca !== "todos" && c.marca !== marca) return false;
+  if (estado === "activos" && !c.activo) return false;
+  if (estado === "borradores" && c.activo) return false;
+
+  const sinFoto = esFotoPendienteCosmetico(c);
+  if (fotos === "pendientes" && !sinFoto) return false;
+  if (fotos === "con_foto" && sinFoto) return false;
+  return true;
+}
+
 export default function CosmeticsTable({
   cosmetics,
   onEdit,
   onToggleActive,
   onDelete,
   onAddNew,
-}: Props) {
+}: Readonly<Props>) {
   const [busqueda, setBusqueda] = useState("");
   const [filtroCategoria, setFiltroCategoria] = useState<string>("todos");
   const [filtroMarca, setFiltroMarca] = useState<string>("todos");
@@ -73,39 +107,16 @@ export default function CosmeticsTable({
   };
 
   const cosmeticosFiltrados = useMemo(() => {
-    const q = busqueda.toLowerCase().trim();
-    return cosmetics.filter((c) => {
-      const coincideTexto =
-        !q ||
-        `${c.marca} ${c.nombre} ${c.categoria} ${c.descripcion}`
-          .toLowerCase()
-          .includes(q);
-
-      const coincideCategoria =
-        filtroCategoria === "todos" || c.categoria === filtroCategoria;
-
-      const coincideMarca =
-        filtroMarca === "todos" || c.marca === filtroMarca;
-
-      let coincideEstado = true;
-      if (filtroEstado === "activos") coincideEstado = c.activo;
-      if (filtroEstado === "borradores") coincideEstado = !c.activo;
-
-      let coincideFotos = true;
-      if (filtroFotos === "pendientes") {
-        coincideFotos = esFotoPendienteCosmetico(c);
-      } else if (filtroFotos === "con_foto") {
-        coincideFotos = !esFotoPendienteCosmetico(c);
-      }
-
-      return (
-        coincideTexto &&
-        coincideCategoria &&
-        coincideMarca &&
-        coincideEstado &&
-        coincideFotos
-      );
-    });
+    const query = busqueda.toLowerCase().trim();
+    return cosmetics.filter((c) =>
+      cumpleFiltrosCosmetico(c, {
+        query,
+        categoria: filtroCategoria,
+        marca: filtroMarca,
+        estado: filtroEstado,
+        fotos: filtroFotos,
+      }),
+    );
   }, [cosmetics, busqueda, filtroCategoria, filtroMarca, filtroEstado, filtroFotos]);
 
   const totalPaginas = Math.max(
@@ -467,7 +478,7 @@ export default function CosmeticsTable({
                       Foto pendiente
                     </span>
                   ) : (
-                    `${c.imagenes.length} ${c.imagenes.length === 1 ? "foto" : "fotos"}`
+                    formatearConteoFotos(c.imagenes.length)
                   )}
                 </span>
 
@@ -510,62 +521,15 @@ export default function CosmeticsTable({
           })
         )}
 
-        {cosmeticosFiltrados.length > 0 && (
-          <div className="admin-pagination">
-            <div className="admin-pagination-info">
-              Mostrando <strong>{inicio}–{fin}</strong> de{" "}
-              <strong>{cosmeticosFiltrados.length}</strong> cosméticos
-              {totalPaginas > 1 && ` · Página ${paginaActual} de ${totalPaginas}`}
-            </div>
-
-            {totalPaginas > 1 && (
-              <div className="admin-pagination-controls">
-                <button
-                  type="button"
-                  className="admin-page-btn"
-                  disabled={paginaActual <= 1}
-                  onClick={() => cambiarPagina(paginaActual - 1)}
-                  aria-label="Página anterior"
-                >
-                  ← Anterior
-                </button>
-
-                {generarPaginasVisibles(paginaActual, totalPaginas).map((item) =>
-                  typeof item === "number" ? (
-                    <button
-                      key={item}
-                      type="button"
-                      className={`admin-page-num ${paginaActual === item ? "active" : ""}`}
-                      onClick={() => cambiarPagina(item)}
-                      aria-label={`Página ${item}`}
-                      aria-current={paginaActual === item ? "page" : undefined}
-                    >
-                      {item}
-                    </button>
-                  ) : (
-                    <span
-                      key={item}
-                      className="admin-page-ellipsis"
-                      aria-hidden="true"
-                    >
-                      …
-                    </span>
-                  ),
-                )}
-
-                <button
-                  type="button"
-                  className="admin-page-btn"
-                  disabled={paginaActual >= totalPaginas}
-                  onClick={() => cambiarPagina(paginaActual + 1)}
-                  aria-label="Página siguiente"
-                >
-                  Siguiente →
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+        <AdminPagination
+          totalItems={cosmeticosFiltrados.length}
+          startIndex={inicio}
+          endIndex={fin}
+          currentPage={paginaActual}
+          totalPages={totalPaginas}
+          itemLabel="cosméticos"
+          onPageChange={cambiarPagina}
+        />
       </div>
     </div>
   );

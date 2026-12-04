@@ -6,6 +6,6 @@
 
 DROP TABLE IF EXISTS marcas_nueva;
 ALTER TABLE marcas ADD COLUMN pais_origen_tmp TEXT;
-UPDATE marcas SET pais_origen_tmp = NULLIF(TRIM(pais_origen), '');
+UPDATE marcas SET pais_origen_tmp = NULLIF(TRIM(pais_origen), '') WHERE pais_origen IS NOT NULL;
 ALTER TABLE marcas DROP COLUMN pais_origen;
 ALTER TABLE marcas RENAME COLUMN pais_origen_tmp TO pais_origen;

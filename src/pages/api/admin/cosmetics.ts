@@ -7,6 +7,12 @@ import {
   eliminarCosmeticoEnDb,
 } from "@/lib/db";
 import {
+  jsonResponse,
+  dbUnavailableResponse,
+  obtenerMensajeError,
+  extraerIdDesdeRequest,
+} from "@/lib/apiHelpers";
+import {
   COSMETIC_CATEGORIES,
   type DatosFormularioCosmetico,
 } from "@/types/cosmetic";
@@ -18,7 +24,7 @@ function validarDatosCosmetico(datos: DatosFormularioCosmetico): string | null {
     return "Debes seleccionar una marca o crear una nueva.";
   }
 
-  if (!datos.nombre || !datos.nombre.trim()) {
+  if (!datos.nombre?.trim()) {
     return "El nombre del cosmético es obligatorio.";
   }
 
@@ -55,27 +61,13 @@ function normalizarFotosCosmetico(fotos?: unknown): string[] {
 export const GET: APIRoute = async ({ locals }) => {
   try {
     const db = locals.runtime?.env?.DB;
-    if (!db) {
-      return new Response(
-        JSON.stringify({ error: "Servicio de datos no disponible" }),
-        { status: 500, headers: { "Content-Type": "application/json" } },
-      );
-    }
+    if (!db) return dbUnavailableResponse();
 
     const cosmeticos = await obtenerCosmeticosParaAdmin(db);
-    return new Response(JSON.stringify(cosmeticos), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store",
-      },
-    });
+    return jsonResponse(cosmeticos, 200, { "Cache-Control": "no-store" });
   } catch (error) {
     console.error("Error al obtener cosméticos para admin:", error);
-    return new Response(
-      JSON.stringify({ error: "Error al consultar los cosméticos" }),
-      { status: 500, headers: { "Content-Type": "application/json" } },
-    );
+    return jsonResponse({ error: "Error al consultar los cosméticos" }, 500);
   }
 };
 
@@ -85,38 +77,26 @@ export const GET: APIRoute = async ({ locals }) => {
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const db = locals.runtime?.env?.DB;
-    if (!db) {
-      return new Response(
-        JSON.stringify({ error: "Servicio de datos no disponible" }),
-        { status: 500, headers: { "Content-Type": "application/json" } },
-      );
-    }
+    if (!db) return dbUnavailableResponse();
 
     const datos: DatosFormularioCosmetico = await request.json();
     const errorValidacion = validarDatosCosmetico(datos);
     if (errorValidacion) {
-      return new Response(JSON.stringify({ error: errorValidacion }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: errorValidacion }, 400);
     }
 
     datos.fotos = normalizarFotosCosmetico(datos.fotos);
     const nuevoId = await crearNuevoCosmeticoEnDb(db, datos);
 
-    return new Response(
-      JSON.stringify({
-        ok: true,
-        id: nuevoId,
-        mensaje: "Cosmético creado exitosamente",
-      }),
-      { status: 201, headers: { "Content-Type": "application/json" } },
+    return jsonResponse(
+      { ok: true, id: nuevoId, mensaje: "Cosmético creado exitosamente" },
+      201,
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error al crear cosmético en D1:", error);
-    return new Response(
-      JSON.stringify({ error: error?.message || "Error al registrar el cosmético" }),
-      { status: 500, headers: { "Content-Type": "application/json" } },
+    return jsonResponse(
+      { error: obtenerMensajeError(error, "Error al registrar el cosmético") },
+      500,
     );
   }
 };
@@ -127,47 +107,36 @@ export const POST: APIRoute = async ({ request, locals }) => {
 export const PUT: APIRoute = async ({ request, locals }) => {
   try {
     const db = locals.runtime?.env?.DB;
-    if (!db) {
-      return new Response(
-        JSON.stringify({ error: "Servicio de datos no disponible" }),
-        { status: 500, headers: { "Content-Type": "application/json" } },
-      );
-    }
+    if (!db) return dbUnavailableResponse();
 
     const payload = await request.json();
     const id = Number(payload.id);
 
     if (!id || Number.isNaN(id)) {
-      return new Response(
-        JSON.stringify({ error: "El ID del cosmético a actualizar es inválido." }),
-        { status: 400, headers: { "Content-Type": "application/json" } },
+      return jsonResponse(
+        { error: "El ID del cosmético a actualizar es inválido." },
+        400,
       );
     }
 
     const datos: DatosFormularioCosmetico = payload;
     const errorValidacion = validarDatosCosmetico(datos);
     if (errorValidacion) {
-      return new Response(JSON.stringify({ error: errorValidacion }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: errorValidacion }, 400);
     }
 
     datos.fotos = normalizarFotosCosmetico(datos.fotos);
     await actualizarCosmeticoEnDb(db, id, datos);
 
-    return new Response(
-      JSON.stringify({
-        ok: true,
-        mensaje: "Cosmético actualizado exitosamente",
-      }),
-      { status: 200, headers: { "Content-Type": "application/json" } },
+    return jsonResponse(
+      { ok: true, mensaje: "Cosmético actualizado exitosamente" },
+      200,
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error al actualizar cosmético en D1:", error);
-    return new Response(
-      JSON.stringify({ error: error?.message || "Error al actualizar el cosmético" }),
-      { status: 500, headers: { "Content-Type": "application/json" } },
+    return jsonResponse(
+      { error: obtenerMensajeError(error, "Error al actualizar el cosmético") },
+      500,
     );
   }
 };
@@ -178,32 +147,23 @@ export const PUT: APIRoute = async ({ request, locals }) => {
 export const PATCH: APIRoute = async ({ request, locals }) => {
   try {
     const db = locals.runtime?.env?.DB;
-    if (!db) {
-      return new Response(
-        JSON.stringify({ error: "Servicio de datos no disponible" }),
-        { status: 500, headers: { "Content-Type": "application/json" } },
-      );
-    }
+    if (!db) return dbUnavailableResponse();
 
     const { id, activo } = await request.json();
     if (!id) {
-      return new Response(
-        JSON.stringify({ error: "El ID del cosmético es requerido." }),
-        { status: 400, headers: { "Content-Type": "application/json" } },
-      );
+      return jsonResponse({ error: "El ID del cosmético es requerido." }, 400);
     }
 
     await alternarEstadoActivoCosmetico(db, Number(id), Boolean(activo));
-
-    return new Response(
-      JSON.stringify({ ok: true, mensaje: "Estado actualizado correctamente" }),
-      { status: 200, headers: { "Content-Type": "application/json" } },
+    return jsonResponse(
+      { ok: true, mensaje: "Estado actualizado correctamente" },
+      200,
     );
   } catch (error) {
     console.error("Error al cambiar estado del cosmético:", error);
-    return new Response(
-      JSON.stringify({ error: "Error al actualizar el estado del cosmético" }),
-      { status: 500, headers: { "Content-Type": "application/json" } },
+    return jsonResponse(
+      { error: "Error al actualizar el estado del cosmético" },
+      500,
     );
   }
 };
@@ -214,43 +174,23 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
 export const DELETE: APIRoute = async ({ request, url, locals }) => {
   try {
     const db = locals.runtime?.env?.DB;
-    if (!db) {
-      return new Response(
-        JSON.stringify({ error: "Servicio de datos no disponible" }),
-        { status: 500, headers: { "Content-Type": "application/json" } },
-      );
-    }
+    if (!db) return dbUnavailableResponse();
 
-    let id: number | null = null;
-    const urlId = url.searchParams.get("id");
-    if (urlId) {
-      id = Number(urlId);
-    } else {
-      const cuerpo = await request.json().catch(() => ({}));
-      id = Number(cuerpo?.id);
-    }
-
-    if (!id || Number.isNaN(id)) {
-      return new Response(
-        JSON.stringify({ error: "ID de cosmético inválido para eliminación." }),
-        { status: 400, headers: { "Content-Type": "application/json" } },
+    const id = await extraerIdDesdeRequest(request, url);
+    if (!id) {
+      return jsonResponse(
+        { error: "ID de cosmético inválido para eliminación." },
+        400,
       );
     }
 
     await eliminarCosmeticoEnDb(db, id);
-
-    return new Response(
-      JSON.stringify({
-        ok: true,
-        mensaje: "Cosmético eliminado del catálogo correctamente.",
-      }),
-      { status: 200, headers: { "Content-Type": "application/json" } },
+    return jsonResponse(
+      { ok: true, mensaje: "Cosmético eliminado del catálogo correctamente." },
+      200,
     );
   } catch (error) {
     console.error("Error al eliminar cosmético:", error);
-    return new Response(
-      JSON.stringify({ error: "Error al procesar la eliminación" }),
-      { status: 500, headers: { "Content-Type": "application/json" } },
-    );
+    return jsonResponse({ error: "Error al procesar la eliminación" }, 500);
   }
 };

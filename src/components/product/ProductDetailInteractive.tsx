@@ -4,6 +4,7 @@ import { addToCart } from "@/features/cart/cartStore";
 import { buildProductInquiryWhatsAppUrl } from "@/features/whatsapp/whatsapp";
 import { formatPrice, formatDiscount, getVariantOldPrice } from "@/lib/formatters";
 import Icon from "@/components/ui/Icon";
+import ProductGallery from "@/components/ui/ProductGallery";
 
 interface Props {
   product: Product;
@@ -11,7 +12,11 @@ interface Props {
   initialSize?: string;
 }
 
-export default function ProductDetailInteractive({ product, phone, initialSize }: Props) {
+export default function ProductDetailInteractive({
+  product,
+  phone,
+  initialSize,
+}: Readonly<Props>) {
   const [selectedImage, setSelectedImage] = useState(product.image);
 
   // Clasificación de variantes: frascos regulares vs decants
@@ -67,38 +72,12 @@ export default function ProductDetailInteractive({ product, phone, initialSize }
   return (
     <section className="detail-grid">
       {/* Galería de imágenes */}
-      <div className="gallery">
-        <div className="thumbs">
-          {product.gallery.map((img, i) => (
-            <button
-              type="button"
-              className={selectedImage === img ? "active" : ""}
-              onClick={() => setSelectedImage(img)}
-              key={`${img}-${i}`}
-              aria-label={`Ver imagen ${i + 1}`}
-            >
-              <img
-                src={img}
-                alt=""
-                width="80"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-            </button>
-          ))}
-        </div>
-        <div className="main-image">
-          <span>Original garantizado</span>
-          <img
-            src={selectedImage}
-            alt={`${product.brand} ${product.name}`}
-            width="600"
-            height="600"
-            decoding="async"
-          />
-        </div>
-      </div>
+      <ProductGallery
+        gallery={product.gallery}
+        selectedImage={selectedImage}
+        onSelectImage={setSelectedImage}
+        alt={`${product.brand} ${product.name}`}
+      />
 
       {/* Información y acciones */}
       <div className="detail-copy">

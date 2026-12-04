@@ -2,8 +2,8 @@ import { useState, useMemo, useEffect } from "react";
 import type { Product, ProductVariant, Gender } from "@/types/product";
 import { formatPrice, formatDiscount, getVariantOldPrice } from "@/lib/formatters";
 import { addToCart } from "@/features/cart/cartStore";
-import { generarPaginasVisibles } from "@/lib/pagination";
 import Icon from "@/components/ui/Icon";
+import CatalogPagination from "@/components/ui/CatalogPagination";
 import FilterSelect, { type FilterSelectOption } from "@/components/ui/FilterSelect";
 
 const SORT_OPTIONS: FilterSelectOption[] = [
@@ -83,7 +83,7 @@ export default function CatalogBrowser({
   initialFormato = "",
   initialQuery = "",
   initialPage = 1,
-}: Props) {
+}: Readonly<Props>) {
   // Búsqueda inmediata en el input y búsqueda con debounce
   const [searchInput, setSearchInput] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery);
@@ -269,11 +269,11 @@ export default function CatalogBrowser({
       const frascosProd = p.variants.filter((v) => !esVarianteDecant(v));
       const esTester = Boolean(p.isTester || p.name.toLowerCase().includes("tester"));
 
-      if (formato === "decant" && decantsProd.length === 0) {
-        return false;
-      } else if (formato === "frasco" && frascosProd.length === 0) {
-        return false;
-      } else if (formato === "tester" && !esTester) {
+      if (
+        (formato === "decant" && decantsProd.length === 0) ||
+        (formato === "frasco" && frascosProd.length === 0) ||
+        (formato === "tester" && !esTester)
+      ) {
         return false;
       }
 
@@ -871,55 +871,12 @@ export default function CatalogBrowser({
               </div>
 
               {/* Controles de Paginación */}
-              {totalPages > 1 && (
-                <nav
-                  className="pagination-container"
-                  aria-label="Navegación de páginas del catálogo"
-                >
-                  <div className="pagination-controls">
-                    <button
-                      type="button"
-                      className="pagination-btn"
-                      disabled={currentPage <= 1}
-                      onClick={() => cambiarPagina(currentPage - 1)}
-                      aria-label="Página anterior"
-                    >
-                      ← Anterior
-                    </button>
-
-                    <div className="pagination-numbers">
-                      {generarPaginasVisibles(currentPage, totalPages).map((item) =>
-                        typeof item === "number" ? (
-                          <button
-                            key={item}
-                            type="button"
-                            className={`pagination-num ${currentPage === item ? "active" : ""}`}
-                            onClick={() => cambiarPagina(item)}
-                            aria-label={`Ir a página ${item}`}
-                            aria-current={currentPage === item ? "page" : undefined}
-                          >
-                            {item}
-                          </button>
-                        ) : (
-                          <span key={item} className="pagination-ellipsis" aria-hidden="true">
-                            …
-                          </span>
-                        ),
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      className="pagination-btn"
-                      disabled={currentPage >= totalPages}
-                      onClick={() => cambiarPagina(currentPage + 1)}
-                      aria-label="Página siguiente"
-                    >
-                      Siguiente →
-                    </button>
-                  </div>
-                </nav>
-              )}
+              <CatalogPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={cambiarPagina}
+                ariaLabel="Navegación de páginas del catálogo"
+              />
             </>
           ) : initialProducts.length === 0 ? (
             <div className="empty-state">

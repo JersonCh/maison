@@ -59,7 +59,7 @@ export default function BrandFormModal({
   setActivo,
   guardando,
   error,
-}: BrandFormModalProps) {
+}: Readonly<BrandFormModalProps>) {
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
