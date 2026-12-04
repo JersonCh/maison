@@ -48,7 +48,7 @@
   border: 1px solid var(--line);
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   text-align: left;
   width: 100%;
 }
@@ -217,7 +217,7 @@
   color: var(--muted);
   border-radius: 3px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .brands-tab-btn.is-active {
@@ -332,21 +332,21 @@
 }
 
 .brand-badge--arabe {
-  background: rgba(70, 106, 77, 0.08);
-  border: 1px solid rgba(70, 106, 77, 0.25);
-  color: #2f4f35;
+  background: #edf3ee;
+  border: 1px solid #c6d8c9;
+  color: #1e3f25;
 }
 
 .brand-badge--nicho {
-  background: rgba(147, 51, 234, 0.08);
-  border: 1px solid rgba(147, 51, 234, 0.25);
-  color: #6b21a8;
+  background: #f3ecfb;
+  border: 1px solid #dec9f7;
+  color: #581c87;
 }
 
 .brand-badge--cosmeticos {
-  background: rgba(157, 75, 99, 0.1);
-  border: 1px solid rgba(157, 75, 99, 0.28);
-  color: #8b3b54;
+  background: #f8edf1;
+  border: 1px solid #e6c5d0;
+  color: #74243d;
 }
 
 .brand-card-origin {
@@ -435,7 +435,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .brand-action-edit:hover {
@@ -453,7 +453,7 @@
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .brand-action-delete:hover {
@@ -625,7 +625,7 @@
   border-radius: 4px;
   padding: 10px 12px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   text-align: left;
   width: 100%;
 }

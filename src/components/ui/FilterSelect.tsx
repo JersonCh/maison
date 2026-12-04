@@ -33,6 +33,22 @@ function normalizeSearchText(text: string): string {
     .trim();
 }
 
+const OPEN_TRIGGER_KEYS = new Set(["ArrowDown", "ArrowUp", "Enter", " "]);
+
+function getNextHighlightIndex(
+  key: string,
+  currentIndex: number,
+  total: number,
+  fromSearchInput: boolean,
+): number | null {
+  if (total <= 0) return null;
+  if (key === "ArrowDown") return (currentIndex + 1) % total;
+  if (key === "ArrowUp") return currentIndex <= 0 ? total - 1 : currentIndex - 1;
+  if (key === "Home" && !fromSearchInput) return 0;
+  if (key === "End" && !fromSearchInput) return total - 1;
+  return null;
+}
+
 export default function FilterSelect({
   id,
   ariaLabel,
@@ -43,7 +59,7 @@ export default function FilterSelect({
   searchable = false,
   searchPlaceholder = "Buscar...",
   align = "left",
-}: Props) {
+}: Readonly<Props>) {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -97,7 +113,7 @@ export default function FilterSelect({
     if (!open) return;
 
     const selectedIdx = filteredOptions.findIndex((opt) => opt.value === value);
-    setHighlightedIndex(selectedIdx >= 0 ? selectedIdx : 0);
+    setHighlightedIndex(Math.max(selectedIdx, 0));
 
     if (
       showSearch &&
@@ -146,47 +162,22 @@ export default function FilterSelect({
     }
 
     if (!open) {
-      if (
-        key === "ArrowDown" ||
-        key === "ArrowUp" ||
-        key === "Enter" ||
-        key === " "
-      ) {
+      if (OPEN_TRIGGER_KEYS.has(key)) {
         event.preventDefault();
         setOpen(true);
       }
       return;
     }
 
-    if (key === "ArrowDown") {
+    const nextIndex = getNextHighlightIndex(
+      key,
+      highlightedIndex,
+      filteredOptions.length,
+      fromSearchInput,
+    );
+    if (nextIndex !== null) {
       event.preventDefault();
-      if (filteredOptions.length > 0) {
-        setHighlightedIndex((prev) => (prev + 1) % filteredOptions.length);
-      }
-      return;
-    }
-
-    if (key === "ArrowUp") {
-      event.preventDefault();
-      if (filteredOptions.length > 0) {
-        setHighlightedIndex((prev) =>
-          prev <= 0 ? filteredOptions.length - 1 : prev - 1,
-        );
-      }
-      return;
-    }
-
-    if (key === "Home" && !fromSearchInput) {
-      event.preventDefault();
-      if (filteredOptions.length > 0) setHighlightedIndex(0);
-      return;
-    }
-
-    if (key === "End" && !fromSearchInput) {
-      event.preventDefault();
-      if (filteredOptions.length > 0) {
-        setHighlightedIndex(filteredOptions.length - 1);
-      }
+      setHighlightedIndex(nextIndex);
       return;
     }
 

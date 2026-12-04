@@ -28,7 +28,7 @@ export default function SearchModal() {
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 50);
       if (!loaded) {
-        Promise.all([
+        void Promise.all([
           fetch("/api/products")
             .then((res) => (res.ok ? res.json() : []))
             .catch(() => []),
@@ -50,15 +50,20 @@ export default function SearchModal() {
     if (!query.trim()) return [];
     const q = query.toLowerCase().trim();
 
-    const perfumeItems: SearchSuggestion[] = products.map((p) => ({
-      key: `perfume-${p.id}`,
-      href: `/perfumes/${p.slug}`,
-      image: p.image,
-      name: p.name,
-      subtitle: `${p.brand}${p.concentration ? ` · ${p.concentration}` : ""}`,
-      price: p.variants[0]?.price || 0,
-      searchText: `${p.brand} ${p.name} ${p.concentration || ""}`.toLowerCase(),
-    }));
+    const perfumeItems: SearchSuggestion[] = products.map((p) => {
+      const subtitle = p.concentration
+        ? `${p.brand} · ${p.concentration}`
+        : p.brand;
+      return {
+        key: `perfume-${p.id}`,
+        href: `/perfumes/${p.slug}`,
+        image: p.image,
+        name: p.name,
+        subtitle,
+        price: p.variants[0]?.price || 0,
+        searchText: `${p.brand} ${p.name} ${p.concentration || ""}`.toLowerCase(),
+      };
+    });
 
     const cosmeticItems: SearchSuggestion[] = cosmetics.map((c) => ({
       key: `cosmetic-${c.id}`,

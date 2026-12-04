@@ -37,14 +37,14 @@ function renderCartVariantTag(line: CartLine) {
   return <span className="cart-bottle-tag">Frasco {cleanSize}</span>;
 }
 
-export default function CartDrawer({ phone }: Props) {
+export default function CartDrawer({ phone }: Readonly<Props>) {
   const cart = useStore($cart);
   const isOpen = useStore($isCartOpen);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [allCosmetics, setAllCosmetics] = useState<Cosmetic[]>([]);
 
   useEffect(() => {
-    Promise.all([
+    void Promise.all([
       fetch("/api/products")
         .then((res) => (res.ok ? res.json() : []))
         .catch(() => []),

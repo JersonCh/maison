@@ -16,7 +16,7 @@ export default function BrandMetrics({
   metricas,
   filtroLinea,
   onSelectFiltro,
-}: BrandMetricsProps) {
+}: Readonly<BrandMetricsProps>) {
   const items = [
     {
       id: "todas" as FiltroLinea,

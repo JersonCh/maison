@@ -40,7 +40,7 @@ export default function BrandCard({
   onAlternarEstado,
   onEditar,
   onSolicitarEliminar,
-}: BrandCardProps) {
+}: Readonly<BrandCardProps>) {
   const enPerfumes = marca.en_perfumes !== false;
   const badge = getBadgeLinea(marca.tipo_comercial, enPerfumes);
   const iniciales = marca.nombre.slice(0, 2).toUpperCase();

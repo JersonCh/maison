@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { obtenerCosmeticosTienda } from "@/lib/db";
+import { jsonResponse, dbUnavailableResponse } from "@/lib/apiHelpers";
 
 export const prerender = false;
 
@@ -10,26 +11,12 @@ export const prerender = false;
 export const GET: APIRoute = async ({ locals }) => {
   try {
     const db = locals.runtime?.env?.DB;
-    if (!db) {
-      return new Response(
-        JSON.stringify({ error: "Servicio de datos no disponible" }),
-        { status: 500, headers: { "Content-Type": "application/json" } },
-      );
-    }
+    if (!db) return dbUnavailableResponse();
 
     const cosmeticos = await obtenerCosmeticosTienda(db);
-
-    return new Response(JSON.stringify(cosmeticos), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store",
-      },
-    });
+    return jsonResponse(cosmeticos, 200, { "Cache-Control": "no-store" });
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: "Error al consultar los cosméticos" }),
-      { status: 500, headers: { "Content-Type": "application/json" } },
-    );
+    console.error("Error al consultar los cosméticos:", error);
+    return jsonResponse({ error: "Error al consultar los cosméticos" }, 500);
   }
 };

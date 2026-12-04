@@ -315,9 +315,11 @@ export async function actualizarMarcaAdmin(
   const slug = normalizarTextoParaSlug(slugBase);
   const tipoComercial = normalizarTipoComercial(datos.tipo_comercial);
   const paisOrigen = datos.pais_origen?.trim() || null;
-  const activo = datos.activo !== undefined ? (datos.activo ? 1 : 0) : 1;
-  const enPerfumes =
-    datos.en_perfumes !== undefined ? (datos.en_perfumes ? 1 : 0) : undefined;
+  const activo = datos.activo === false ? 0 : 1;
+  let enPerfumes: number | undefined;
+  if (datos.en_perfumes !== undefined) {
+    enPerfumes = datos.en_perfumes ? 1 : 0;
+  }
 
   if (enPerfumes === 0) {
     const conteoPerfumes = await db

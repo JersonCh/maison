@@ -4,13 +4,17 @@ import { addToCart } from "@/features/cart/cartStore";
 import { buildCosmeticInquiryWhatsAppUrl } from "@/features/whatsapp/whatsapp";
 import { formatPrice, formatDiscount } from "@/lib/formatters";
 import Icon from "@/components/ui/Icon";
+import ProductGallery from "@/components/ui/ProductGallery";
 
 interface Props {
   cosmetic: Cosmetic;
   phone?: string;
 }
 
-export default function CosmeticDetailInteractive({ cosmetic, phone }: Props) {
+export default function CosmeticDetailInteractive({
+  cosmetic,
+  phone,
+}: Readonly<Props>) {
   const [selectedImage, setSelectedImage] = useState(cosmetic.image);
   const [qty, setQty] = useState(1);
 
@@ -27,38 +31,12 @@ export default function CosmeticDetailInteractive({ cosmetic, phone }: Props) {
 
   return (
     <section className="detail-grid">
-      <div className="gallery">
-        <div className="thumbs">
-          {cosmetic.gallery.map((img, i) => (
-            <button
-              type="button"
-              className={selectedImage === img ? "active" : ""}
-              onClick={() => setSelectedImage(img)}
-              key={`${img}-${i}`}
-              aria-label={`Ver imagen ${i + 1}`}
-            >
-              <img
-                src={img}
-                alt=""
-                width="80"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-            </button>
-          ))}
-        </div>
-        <div className="main-image">
-          <span>Original garantizado</span>
-          <img
-            src={selectedImage}
-            alt={`${cosmetic.brand} ${cosmetic.name}`}
-            width="600"
-            height="600"
-            decoding="async"
-          />
-        </div>
-      </div>
+      <ProductGallery
+        gallery={cosmetic.gallery}
+        selectedImage={selectedImage}
+        onSelectImage={setSelectedImage}
+        alt={`${cosmetic.brand} ${cosmetic.name}`}
+      />
 
       <div className="detail-copy">
         <p className="brand">{cosmetic.brand}</p>

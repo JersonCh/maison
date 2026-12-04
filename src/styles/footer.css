@@ -245,3 +245,21 @@ footer {
     padding: 20px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-main>div>a,
+  .footer-meta-link,
+  .socials a,
+  .socials a svg,
+  .footer-wa-link,
+  .footer-wa-link svg {
+    transition: none;
+  }
+
+  .footer-main>div>a:hover,
+  .socials a:hover,
+  .socials a:hover svg,
+  .footer-wa-link:hover svg {
+    transform: none;
+  }
+}

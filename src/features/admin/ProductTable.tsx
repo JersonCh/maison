@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect } from "react";
 import type { ProductoAdminItem } from "@/types/database";
 import { TAMANOS_FRASCO_ESTANDAR } from "@/lib/frascos";
-import { generarPaginasVisibles } from "@/lib/pagination";
 import Icon from "@/components/ui/Icon";
+import AdminPagination from "@/components/admin/AdminPagination";
 
 interface Props {
   products: ProductoAdminItem[];
@@ -560,58 +560,15 @@ export default function ProductTable({
         )}
 
         {/* Paginación de la tabla */}
-        {productosFiltrados.length > 0 && (
-          <div className="admin-pagination">
-            <div className="admin-pagination-info">
-              Mostrando <strong>{inicio}–{fin}</strong> de{" "}
-              <strong>{productosFiltrados.length}</strong> fragancias
-              {totalPaginas > 1 && ` · Página ${paginaActual} de ${totalPaginas}`}
-            </div>
-
-            {totalPaginas > 1 && (
-              <div className="admin-pagination-controls">
-                <button
-                  type="button"
-                  className="admin-page-btn"
-                  disabled={paginaActual <= 1}
-                  onClick={() => cambiarPagina(paginaActual - 1)}
-                  aria-label="Página anterior"
-                >
-                  ← Anterior
-                </button>
-
-                {generarPaginasVisibles(paginaActual, totalPaginas).map((item) =>
-                  typeof item === "number" ? (
-                    <button
-                      key={item}
-                      type="button"
-                      className={`admin-page-num ${paginaActual === item ? "active" : ""}`}
-                      onClick={() => cambiarPagina(item)}
-                      aria-label={`Página ${item}`}
-                      aria-current={paginaActual === item ? "page" : undefined}
-                    >
-                      {item}
-                    </button>
-                  ) : (
-                    <span key={item} className="admin-page-ellipsis" aria-hidden="true">
-                      …
-                    </span>
-                  ),
-                )}
-
-                <button
-                  type="button"
-                  className="admin-page-btn"
-                  disabled={paginaActual >= totalPaginas}
-                  onClick={() => cambiarPagina(paginaActual + 1)}
-                  aria-label="Página siguiente"
-                >
-                  Siguiente →
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+        <AdminPagination
+          totalItems={productosFiltrados.length}
+          startIndex={inicio}
+          endIndex={fin}
+          currentPage={paginaActual}
+          totalPages={totalPaginas}
+          itemLabel="fragancias"
+          onPageChange={cambiarPagina}
+        />
       </div>
     </div>
   );

@@ -28,6 +28,16 @@ function formatearDestinoOpcion(m: MarcaAdminItem): string {
   return `${m.nombre} (${scopeLabel}) — ${perfumes} perfumes, ${cosmeticos} cosméticos`;
 }
 
+function formatearCantidad(
+  total: number,
+  singular: string,
+  plural: string,
+): string | null {
+  if (total <= 0) return null;
+  const etiqueta = total === 1 ? singular : plural;
+  return `${total} ${etiqueta}`;
+}
+
 export default function BrandDeleteModal({
   marcaAEliminar,
   marcas,
@@ -36,7 +46,7 @@ export default function BrandDeleteModal({
   eliminando,
   onClose,
   onConfirm,
-}: BrandDeleteModalProps) {
+}: Readonly<BrandDeleteModalProps>) {
   useEffect(() => {
     if (!marcaAEliminar) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -58,12 +68,8 @@ export default function BrandDeleteModal({
   const textoConfirmar = obtenerTextoBotonConfirmar(eliminando, tieneVinculos);
 
   const resumenImpacto = [
-    totalPerfumes > 0
-      ? `${totalPerfumes} ${totalPerfumes === 1 ? "perfume" : "perfumes"}`
-      : null,
-    totalCosmeticos > 0
-      ? `${totalCosmeticos} ${totalCosmeticos === 1 ? "cosmético" : "cosméticos"}`
-      : null,
+    formatearCantidad(totalPerfumes, "perfume", "perfumes"),
+    formatearCantidad(totalCosmeticos, "cosmético", "cosméticos"),
   ]
     .filter(Boolean)
     .join(" y ");

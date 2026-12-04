@@ -79,20 +79,24 @@ async function reemplazarImagenesCosmetico(
     listaLimpia.push("/assets/imagenxdefecto.svg");
   }
 
-  for (let idx = 0; idx < listaLimpia.length; idx++) {
-    await db
-      .prepare(
-        `INSERT INTO imagenes_cosmetico (cosmetico_id, clave_archivo, texto_alternativo, orden, es_principal)
-         VALUES (?, ?, ?, ?, ?)`,
-      )
-      .bind(
-        cosmeticoId,
-        listaLimpia[idx],
-        nombreCosmetico,
-        idx,
-        idx === 0 ? 1 : 0,
-      )
-      .run();
+  const statements: ReturnType<D1Database["prepare"]>[] = listaLimpia.map(
+    (claveArchivo, idx) =>
+      db
+        .prepare(
+          `INSERT INTO imagenes_cosmetico (cosmetico_id, clave_archivo, texto_alternativo, orden, es_principal)
+           VALUES (?, ?, ?, ?, ?)`,
+        )
+        .bind(
+          cosmeticoId,
+          claveArchivo,
+          nombreCosmetico,
+          idx,
+          idx === 0 ? 1 : 0,
+        ),
+  );
+
+  if (statements.length > 0) {
+    await db.batch(statements);
   }
 }
 

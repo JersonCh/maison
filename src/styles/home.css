@@ -92,7 +92,7 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 .hero-dot.active {
   background: var(--gold);
@@ -402,7 +402,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 .commercial-nav-btn:hover {
@@ -425,7 +425,7 @@
   border-radius: 999px;
   background: rgba(26, 24, 22, 0.22);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: width 0.3s ease, background-color 0.3s ease;
 }
 
 .commercial-nav-dot.active {

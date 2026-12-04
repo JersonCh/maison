@@ -9,7 +9,7 @@ interface Props {
 export default function CosmeticQuickAddButton({
   cosmeticId,
   cosmeticName,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <button
       className="quick-add"
