@@ -22,13 +22,25 @@ import {
    COMPONENTE PRINCIPAL DE IMPORTACIÓN MASIVA (ORQUESTADOR)
    ============================================================================= */
 
+const TAMANO_LOTE_IMPORTACION = 35;
+
+function debeProcesarFila(
+  fila: FilaCsvProcesada,
+  modoDuplicados: "omitir" | "actualizar",
+): boolean {
+  if (!fila.esValido) return false;
+  if (fila.duplicadoEnArchivo && !fila.idProductoExistente) return false;
+  if (Boolean(fila.idProductoExistente) && modoDuplicados === "omitir") return false;
+  return true;
+}
+
 function CsvImportModalContent({
   marcas = [],
   productos = [],
   isOpen,
   onClose,
   onSuccess,
-}: CsvModalProps) {
+}: Readonly<CsvModalProps>) {
   const [paso, setPaso] = useState<1 | 2 | 3>(1);
   const [nombreArchivo, setNombreArchivo] = useState("");
   const [tamanoArchivo, setTamanoArchivo] = useState("");
@@ -37,6 +49,7 @@ function CsvImportModalContent({
   const [filtroVista, setFiltroVista] = useState<FiltroVistaPreview>("todos");
   const [mostrarGuia, setMostrarGuia] = useState(false);
   const [importando, setImportando] = useState(false);
+  const [progresoImportacion, setProgresoImportacion] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [errorGlobal, setErrorGlobal] = useState<string | null>(null);
 
@@ -193,24 +206,43 @@ function CsvImportModalContent({
 
   // Cuántos productos se van a procesar según el modo de duplicados
   const cantidadAImportar = useMemo(() => {
-    if (modoDuplicados === "actualizar") {
-      return filas.filter((f) => f.esValido && (!f.duplicadoEnArchivo || Boolean(f.idProductoExistente))).length;
-    }
-    return filas.filter((f) => f.esValido && !f.esDuplicado).length;
+    return filas.filter((f) => debeProcesarFila(f, modoDuplicados)).length;
   }, [filas, modoDuplicados]);
 
-  // Ejecución de la importación
+  // Ejecución de la importación en lotes para respetar el límite de peticiones de Workers
   const ejecutarImportacion = async () => {
-    if (cantidadAImportar === 0) return;
+    const filasAProcesar = filas.filter((f) => debeProcesarFila(f, modoDuplicados));
+    if (filasAProcesar.length === 0) return;
+
     setImportando(true);
     setErrorGlobal(null);
 
-    try {
+    const acumulado: ResultadoImportacionFinal = {
+      creados: 0,
+      actualizados: 0,
+      omitidos: filas.length - filasAProcesar.length,
+      errores: [],
+    };
+
+    const totalLotes = Math.ceil(filasAProcesar.length / TAMANO_LOTE_IMPORTACION);
+    let lotesCompletados = 0;
+
+    const enviarSiguienteLote = async (indiceLote: number): Promise<void> => {
+      if (indiceLote >= totalLotes) return;
+
+      const inicio = indiceLote * TAMANO_LOTE_IMPORTACION;
+      const lote = filasAProcesar.slice(inicio, inicio + TAMANO_LOTE_IMPORTACION);
+      const procesadasHastaAhora = Math.min(inicio + lote.length, filasAProcesar.length);
+
+      setProgresoImportacion(
+        `Lote ${indiceLote + 1} de ${totalLotes} (${procesadasHastaAhora}/${filasAProcesar.length})...`,
+      );
+
       const resp = await fetch("/api/admin/import-csv", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          productos: filas,
+          productos: lote,
           modoDuplicados,
         }),
       });
@@ -218,15 +250,42 @@ function CsvImportModalContent({
       const data = await resp.json();
 
       if (!resp.ok) {
-        throw new Error(data.error || "Error al importar el archivo.");
+        throw new Error(data.error || `Error en lote ${indiceLote + 1} de ${totalLotes}.`);
       }
 
-      setResultadoFinal(data.resultado);
+      const r = data.resultado as ResultadoImportacionFinal;
+      acumulado.creados += r.creados || 0;
+      acumulado.actualizados += r.actualizados || 0;
+      acumulado.omitidos += r.omitidos || 0;
+      if (Array.isArray(r.errores) && r.errores.length > 0) {
+        acumulado.errores.push(...r.errores);
+      }
+      lotesCompletados++;
+
+      await enviarSiguienteLote(indiceLote + 1);
+    };
+
+    try {
+      await enviarSiguienteLote(0);
+      setResultadoFinal(acumulado);
       setPaso(3);
-    } catch (err: any) {
-      setErrorGlobal(err.message || "Error al comunicarse con el servidor.");
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : "Error al comunicarse con el servidor.";
+      if (lotesCompletados > 0) {
+        acumulado.errores.push(
+          `Lote ${lotesCompletados + 1} de ${totalLotes}: ${msg}`,
+        );
+        setResultadoFinal(acumulado);
+        setPaso(3);
+      } else {
+        setErrorGlobal(msg);
+      }
     } finally {
       setImportando(false);
+      setProgresoImportacion(null);
     }
   };
 
@@ -239,6 +298,7 @@ function CsvImportModalContent({
     setFiltroVista("todos");
     setResultadoFinal(null);
     setErrorGlobal(null);
+    setProgresoImportacion(null);
     setIsDragging(false);
   };
 
@@ -422,6 +482,7 @@ function CsvImportModalContent({
           onClose={onClose}
           onVolverAPaso1={() => setPaso(1)}
           importando={importando}
+          progresoImportacion={progresoImportacion}
           cantidadAImportar={cantidadAImportar}
           onEjecutarImportacion={ejecutarImportacion}
           onCerrarYFinalizar={handleCerrarYFinalizar}
@@ -431,7 +492,7 @@ function CsvImportModalContent({
   );
 }
 
-export default function CsvImportModal(props: CsvModalProps) {
+export default function CsvImportModal(props: Readonly<CsvModalProps>) {
   if (!props.isOpen) return null;
 
   return (
