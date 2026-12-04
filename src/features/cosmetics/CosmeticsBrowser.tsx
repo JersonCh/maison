@@ -8,6 +8,14 @@ import { formatPrice, formatDiscount } from "@/lib/formatters";
 import { addToCart } from "@/features/cart/cartStore";
 import { generarPaginasVisibles } from "@/lib/pagination";
 import Icon from "@/components/ui/Icon";
+import FilterSelect, { type FilterSelectOption } from "@/components/ui/FilterSelect";
+
+const SORT_OPTIONS: FilterSelectOption[] = [
+  { value: "relevance", label: "Relevancia" },
+  { value: "low", label: "Menor precio" },
+  { value: "high", label: "Mayor precio" },
+  { value: "recent", label: "Más recientes" },
+];
 
 interface Props {
   initialCosmetics: Cosmetic[];
@@ -93,6 +101,14 @@ export default function CosmeticsBrowser({
       new Set(initialCosmetics.map((c) => c.brand.trim()).filter(Boolean)),
     ).sort((a, b) => a.localeCompare(b));
   }, [initialCosmetics]);
+
+  const brandOptions = useMemo<FilterSelectOption[]>(
+    () => [
+      { value: "", label: "Todas" },
+      ...brands.map((b) => ({ value: b, label: b })),
+    ],
+    [brands],
+  );
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -248,18 +264,17 @@ export default function CosmeticsBrowser({
 
         <div className="sort">
           <span>Ordenar por</span>
-          <select
+          <FilterSelect
+            variant="sort"
+            align="right"
+            ariaLabel="Ordenar cosméticos"
             value={sort}
-            onChange={(e) => {
-              setSort(e.target.value);
+            options={SORT_OPTIONS}
+            onChange={(val) => {
+              setSort(val);
               setCurrentPage(1);
             }}
-          >
-            <option value="relevance">Relevancia</option>
-            <option value="low">Menor precio</option>
-            <option value="high">Mayor precio</option>
-            <option value="recent">Más recientes</option>
-          </select>
+          />
         </div>
       </div>
 
@@ -315,21 +330,17 @@ export default function CosmeticsBrowser({
 
           <div className="filter-group">
             <label htmlFor="cosmetic-filter-brand">Marca</label>
-            <select
+            <FilterSelect
               id="cosmetic-filter-brand"
               value={brand}
-              onChange={(e) => {
-                setBrand(e.target.value);
+              options={brandOptions}
+              searchable
+              searchPlaceholder="Buscar marca..."
+              onChange={(val) => {
+                setBrand(val);
                 setCurrentPage(1);
               }}
-            >
-              <option value="">Todas</option>
-              {brands.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div className="filter-group">
