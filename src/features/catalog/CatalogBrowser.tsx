@@ -4,6 +4,35 @@ import { formatPrice, formatDiscount, getVariantOldPrice } from "@/lib/formatter
 import { addToCart } from "@/features/cart/cartStore";
 import { generarPaginasVisibles } from "@/lib/pagination";
 import Icon from "@/components/ui/Icon";
+import FilterSelect, { type FilterSelectOption } from "@/components/ui/FilterSelect";
+
+const SORT_OPTIONS: FilterSelectOption[] = [
+  { value: "relevance", label: "Relevancia" },
+  { value: "low", label: "Menor precio" },
+  { value: "high", label: "Mayor precio" },
+  { value: "recent", label: "Más recientes" },
+];
+
+const GENDER_OPTIONS: FilterSelectOption[] = [
+  { value: "", label: "Todos" },
+  { value: "Hombre", label: "Hombre" },
+  { value: "Mujer", label: "Mujer" },
+  { value: "Unisex", label: "Unisex" },
+];
+
+const LINEA_OPTIONS: FilterSelectOption[] = [
+  { value: "", label: "Todas las líneas" },
+  { value: "disenador", label: "Diseñador (Grandes firmas)" },
+  { value: "arabe", label: "Árabes (Tradición y fijación)" },
+  { value: "nicho", label: "Nichos (Perfumería de autor)" },
+];
+
+const FORMATO_OPTIONS: FilterSelectOption[] = [
+  { value: "", label: "Todos los formatos" },
+  { value: "frasco", label: "Frascos completos (50 ml - 250 ml)" },
+  { value: "decant", label: "Decants y muestras (3ml / 5ml / 10ml)" },
+  { value: "tester", label: "Testers (Presentación tester)" },
+];
 
 function esVarianteDecant(v: ProductVariant): boolean {
   return Boolean(
@@ -198,6 +227,14 @@ export default function CatalogBrowser({
     }
     return [...new Set(prods.map((p) => p.brand))].sort((a, b) => a.localeCompare(b));
   }, [initialProducts, tipo]);
+
+  const brandOptions = useMemo<FilterSelectOption[]>(
+    () => [
+      { value: "", label: "Todas" },
+      ...brands.map((b) => ({ value: b, label: b })),
+    ],
+    [brands],
+  );
 
   // Si cambia la línea comercial y la marca seleccionada no pertenece a ella, resetear marca
   useEffect(() => {
@@ -423,18 +460,17 @@ export default function CatalogBrowser({
 
         <div className="sort">
           <span>Ordenar por</span>
-          <select
+          <FilterSelect
+            variant="sort"
+            align="right"
+            ariaLabel="Ordenar perfumes"
             value={sort}
-            onChange={(e) => {
-              setSort(e.target.value);
+            options={SORT_OPTIONS}
+            onChange={(val) => {
+              setSort(val);
               setCurrentPage(1);
             }}
-          >
-            <option value="relevance">Relevancia</option>
-            <option value="low">Menor precio</option>
-            <option value="high">Mayor precio</option>
-            <option value="recent">Más recientes</option>
-          </select>
+          />
         </div>
       </div>
 
@@ -459,75 +495,59 @@ export default function CatalogBrowser({
           {/* Filtro Género */}
           <div className="filter-group">
             <label htmlFor="filter-gender">Género</label>
-            <select
+            <FilterSelect
               id="filter-gender"
               value={gender}
-              onChange={(e) => {
-                setGender(e.target.value);
+              options={GENDER_OPTIONS}
+              onChange={(val) => {
+                setGender(val);
                 setCurrentPage(1);
               }}
-            >
-              <option value="">Todos</option>
-              <option value="Hombre">Hombre</option>
-              <option value="Mujer">Mujer</option>
-              <option value="Unisex">Unisex</option>
-            </select>
+            />
           </div>
 
           {/* Filtro Línea / Gama Comercial */}
           <div className="filter-group">
             <label htmlFor="filter-linea">Línea / Gama</label>
-            <select
+            <FilterSelect
               id="filter-linea"
               value={tipo}
-              onChange={(e) => {
-                setTipo(e.target.value);
+              options={LINEA_OPTIONS}
+              onChange={(val) => {
+                setTipo(val);
                 setCurrentPage(1);
               }}
-            >
-              <option value="">Todas las líneas</option>
-              <option value="disenador">Diseñador (Grandes firmas)</option>
-              <option value="arabe">Árabes (Tradición y fijación)</option>
-              <option value="nicho">Nichos (Perfumería de autor)</option>
-            </select>
+            />
           </div>
 
           {/* Filtro Formato de compra */}
           <div className="filter-group">
             <label htmlFor="filter-formato">Formato de compra</label>
-            <select
+            <FilterSelect
               id="filter-formato"
               value={formato}
-              onChange={(e) => {
-                setFormato(e.target.value);
+              options={FORMATO_OPTIONS}
+              onChange={(val) => {
+                setFormato(val);
                 setCurrentPage(1);
               }}
-            >
-              <option value="">Todos los formatos</option>
-              <option value="frasco">Frascos completos (50 ml - 250 ml)</option>
-              <option value="decant">Decants y muestras (3ml / 5ml / 10ml)</option>
-              <option value="tester">Testers (Presentación tester)</option>
-            </select>
+            />
           </div>
 
           {/* Filtro Marca */}
           <div className="filter-group">
             <label htmlFor="filter-brand">Marca</label>
-            <select
+            <FilterSelect
               id="filter-brand"
               value={brand}
-              onChange={(e) => {
-                setBrand(e.target.value);
+              options={brandOptions}
+              searchable
+              searchPlaceholder="Buscar marca..."
+              onChange={(val) => {
+                setBrand(val);
                 setCurrentPage(1);
               }}
-            >
-              <option value="">Todas</option>
-              {brands.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           {/* Filtro Precio Máximo Dinámico */}
