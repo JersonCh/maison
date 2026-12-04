@@ -5,6 +5,7 @@ import { buildProductInquiryWhatsAppUrl } from "@/features/whatsapp/whatsapp";
 import { formatPrice, formatDiscount, getVariantOldPrice } from "@/lib/formatters";
 import Icon from "@/components/ui/Icon";
 import ProductGallery from "@/components/ui/ProductGallery";
+import ProductPurchaseActions from "@/components/ui/ProductPurchaseActions";
 
 interface Props {
   product: Product;
@@ -160,55 +161,13 @@ export default function ProductDetailInteractive({
           )}
         </div>
 
-        {/* Selector de cantidad y Agregar al carrito */}
-        <div className="purchase-row">
-          <div className="qty large">
-            <button
-              type="button"
-              onClick={() => setQty(Math.max(1, qty - 1))}
-              aria-label="Disminuir cantidad"
-            >
-              <Icon name="minus" />
-            </button>
-            <span>{qty}</span>
-            <button
-              type="button"
-              onClick={() => setQty(qty + 1)}
-              aria-label="Aumentar cantidad"
-            >
-              <Icon name="plus" />
-            </button>
-          </div>
-          <button
-            type="button"
-            className="btn btn-gold full"
-            onClick={handleAddToCart}
-          >
-            <Icon name="bag" /> Añadir al carrito
-          </button>
-        </div>
-
-        {/* Botón WhatsApp */}
-        <button
-          type="button"
-          className="btn btn-outline full whatsapp-btn"
-          onClick={handleWhatsAppInquiry}
-        >
-          <Icon name="whatsapp" size={18} /> Consultar por WhatsApp
-        </button>
-
-        {/* Garantías */}
-        <div className="detail-assurances">
-          <span>
-            <Icon name="check" /> Producto original
-          </span>
-          <span>
-            <Icon name="check" size={14} /> Asesoría personalizada
-          </span>
-          <a href="/envios" className="assurance-shipping-link">
-            <Icon name="truck" size={14} /> Envíos los jueves a todo el Perú ↗
-          </a>
-        </div>
+        {/* Selector de cantidad, WhatsApp y garantías */}
+        <ProductPurchaseActions
+          qty={qty}
+          onChangeQty={setQty}
+          onAddToCart={handleAddToCart}
+          onWhatsAppInquiry={handleWhatsAppInquiry}
+        />
       </div>
     </section>
   );
