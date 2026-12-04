@@ -8,6 +8,10 @@ interface Props {
     facebook?: string;
     tiktok?: string;
     horario?: string;
+    email?: string;
+    direccionLocal?: string;
+    direccionCiudad?: string;
+    googleMapsLink?: string;
 }
 
 const {
@@ -16,6 +20,10 @@ const {
     facebook = "https://facebook.com/maisondesparfums",
     tiktok = "https://tiktok.com/@maisondesparfums.pe",
     horario = "Lunes a sábado · 10:00 am - 8:00 pm",
+    email = "maisondesparfums.peru@gmail.com",
+    direccionLocal = "Centro Comercial Mercadillo Bolognesi",
+    direccionCiudad = "Tacna, Perú",
+    googleMapsLink = "https://maps.app.goo.gl/XDkotmawNbUdNEyb7",
 } = Astro.props;
 
 const phone = normalizarTelefonoWhatsApp(whatsapp);
@@ -37,10 +45,13 @@ const tiktokUrl = formatSocialUrl(tiktok, "https://tiktok.com/@");
 <footer>
     <div class="footer-main">
         <div class="footer-brand">
-            <img src="/assets/brand/logo-no-fondo300.png" alt="Maison des Parfums" />
+            <img
+                src="/assets/brand/logo-no-fondo300.png"
+                alt="Maison des Parfums"
+            />
             <p>
-                Fragancias originales seleccionadas para convertir cada
-                presencia en un recuerdo.
+                Alta perfumería y cosmética selectiva 100% originales,
+                seleccionadas para convertir cada presencia en un recuerdo.
             </p>
             <div class="socials">
                 <a
@@ -71,24 +82,26 @@ const tiktokUrl = formatSocialUrl(tiktok, "https://tiktok.com/@");
         </div>
 
         <div>
-            <h3>Explora</h3>
+            <h3>Catálogo</h3>
             <a href="/perfumes">Todos los perfumes</a>
-            <a href="/perfumes?genero=Hombre">Hombre</a>
-            <a href="/perfumes?genero=Mujer">Mujer</a>
-            <a href="/perfumes?genero=Unisex">Unisex</a>
+            <a href="/cosmeticos">Cosméticos</a>
+            <a href="/perfumes?tipo=disenador">Diseñador</a>
+            <a href="/perfumes?tipo=arabe">Árabes</a>
+            <a href="/perfumes?tipo=nicho">Nichos</a>
+            <a href="/perfumes?formato=decant">Decants</a>
+            <a href="/perfumes?formato=tester">Testers</a>
         </div>
 
         <div>
             <h3>Maison</h3>
             <a href="/nosotros">Nosotros</a>
             <a href="/envios">Envíos y pagos</a>
-            <a href="/contacto">Contacto</a>
+            <a href="/contacto">Sede oficial y contacto</a>
             <a href="/faq">Preguntas frecuentes</a>
-            <a href="/admin">Administración</a>
         </div>
 
         <div>
-            <h3>Atención</h3>
+            <h3>Atención y Sede</h3>
             <p>
                 <a
                     href={whatsappUrl}
@@ -99,13 +112,43 @@ const tiktokUrl = formatSocialUrl(tiktok, "https://tiktok.com/@");
                     <Icon name="whatsapp" size={16} /> Escríbenos por WhatsApp ↗
                 </a>
             </p>
-            <p>{horario}</p>
-            <p>Tacna · Perú</p>
+            {email && (
+                <p>
+                    <a href={`mailto:${email}`} class="footer-meta-link">
+                        <Icon name="mail" size={13} /> {email}
+                    </a>
+                </p>
+            )}
+            <p class="footer-info-row">
+                <Icon name="clock" size={13} /> {horario}
+            </p>
+            <p>
+                <a
+                    href={googleMapsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="footer-meta-link"
+                >
+                    <Icon name="mapPin" size={13} /> {direccionLocal} ·{" "}
+                    {direccionCiudad} ↗
+                </a>
+            </p>
+            <p class="footer-shipping-note">
+                Envíos los jueves a todo el Perú por Shalom y Olva Courier
+            </p>
         </div>
     </div>
 
     <div class="footer-bottom">
-        <span>© 2026 Maison des Parfums</span>
-        <span>Experiencia de compra por WhatsApp</span>
+        <span>© 2026 Maison des Parfums · Productos 100% originales</span>
+        <span class="footer-bottom-meta">
+            <span>Envíos a todo el Perú</span>
+            <span class="footer-bottom-sep" aria-hidden="true">
+                ·
+            </span>
+            <a href="/admin" class="footer-admin-link">
+                Administración
+            </a>
+        </span>
     </div>
 </footer>

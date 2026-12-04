@@ -18,6 +18,18 @@ function construirMensajeContextual(ruta: string, titulo: string): string {
     return "Hola Maison des Parfums, estoy viendo una fragancia en su catálogo y quisiera asesoría.";
   }
 
+  if (ruta.startsWith("/cosmeticos/")) {
+    const nombreLimpio = titulo.replace(/\s*\|\s*Maison des Parfums.*$/i, "").trim();
+    if (nombreLimpio) {
+      return `Hola Maison des Parfums, estoy viendo el cosmético ${nombreLimpio} y quisiera asesoría sobre disponibilidad.`;
+    }
+    return "Hola Maison des Parfums, estoy viendo un cosmético en su selección y quisiera asesoría.";
+  }
+
+  if (ruta === "/cosmeticos") {
+    return "Hola Maison des Parfums, quisiera asesoría sobre su colección de cosméticos.";
+  }
+
   if (ruta.startsWith("/envios")) {
     return "Hola Maison des Parfums, tengo una consulta sobre envíos y tiempos de entrega.";
   }

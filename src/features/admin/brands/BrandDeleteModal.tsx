@@ -12,6 +12,22 @@ interface BrandDeleteModalProps {
   onConfirm: () => Promise<void>;
 }
 
+function obtenerTextoBotonConfirmar(
+  eliminando: boolean,
+  tieneVinculos: boolean,
+): string {
+  if (eliminando) return "Procesando...";
+  if (tieneVinculos) return "Transferir productos y retirar";
+  return "Retirar marca";
+}
+
+function formatearDestinoOpcion(m: MarcaAdminItem): string {
+  const perfumes = Number(m.total_productos ?? 0);
+  const cosmeticos = Number(m.total_cosmeticos ?? 0);
+  const scopeLabel = m.en_perfumes === false ? "Solo cosméticos" : m.tipo_comercial;
+  return `${m.nombre} (${scopeLabel}) — ${perfumes} perfumes, ${cosmeticos} cosméticos`;
+}
+
 export default function BrandDeleteModal({
   marcaAEliminar,
   marcas,
@@ -34,9 +50,23 @@ export default function BrandDeleteModal({
 
   if (!marcaAEliminar) return null;
 
-  const totalProductos = Number(marcaAEliminar.total_productos ?? 0);
-  const tienePerfumes = totalProductos > 0;
-  const botonDeshabilitado = eliminando || (tienePerfumes && !marcaDestinoId);
+  const totalPerfumes = Number(marcaAEliminar.total_productos ?? 0);
+  const totalCosmeticos = Number(marcaAEliminar.total_cosmeticos ?? 0);
+  const totalVinculados = totalPerfumes + totalCosmeticos;
+  const tieneVinculos = totalVinculados > 0;
+  const botonDeshabilitado = eliminando || (tieneVinculos && !marcaDestinoId);
+  const textoConfirmar = obtenerTextoBotonConfirmar(eliminando, tieneVinculos);
+
+  const resumenImpacto = [
+    totalPerfumes > 0
+      ? `${totalPerfumes} ${totalPerfumes === 1 ? "perfume" : "perfumes"}`
+      : null,
+    totalCosmeticos > 0
+      ? `${totalCosmeticos} ${totalCosmeticos === 1 ? "cosmético" : "cosméticos"}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" y ");
 
   return (
     <div className="brand-modal-overlay">
@@ -70,40 +100,34 @@ export default function BrandDeleteModal({
         </div>
 
         <div className="brand-modal-body">
-          {!tienePerfumes ? (
+          {!tieneVinculos ? (
             <div>
               <p className="brand-delete-text">
                 ¿Estás seguro de retirar{" "}
                 <strong>"{marcaAEliminar.nombre}"</strong> del catálogo oficial?
               </p>
               <p className="brand-delete-muted">
-                Esta firma no cuenta con perfumes registrados, por lo que será
+                Esta marca no cuenta con productos registrados, por lo que será
                 retirada de forma permanente.
               </p>
             </div>
           ) : (
             <div>
               <div className="brand-delete-warning">
-                La firma <strong>"{marcaAEliminar.nombre}"</strong> tiene{" "}
-                <strong>
-                  {totalProductos}{" "}
-                  {totalProductos === 1
-                    ? "fragancia asociada"
-                    : "fragancias asociadas"}
-                </strong>{" "}
-                en el catálogo oficial.
+                La marca <strong>"{marcaAEliminar.nombre}"</strong> tiene{" "}
+                <strong>{resumenImpacto}</strong> asociados en el catálogo
+                oficial.
               </div>
 
               <p className="brand-delete-prompt">
-                Para preservar el catálogo sin dejar perfumes huérfanos,
-                selecciona la firma oficial a la que deseas transferir sus
-                fragancias:
+                Para preservar el catálogo sin dejar productos huérfanos,
+                selecciona la marca destino a la que deseas transferirlos:
               </p>
 
               <div className="brand-delete-select-wrap">
                 <select
                   id="select-marca-destino"
-                  aria-label="Seleccionar firma destino"
+                  aria-label="Seleccionar marca destino"
                   value={marcaDestinoId}
                   onChange={(e) =>
                     setMarcaDestinoId(
@@ -112,24 +136,18 @@ export default function BrandDeleteModal({
                   }
                   className="brand-select"
                 >
-                  <option value="">
-                    Selecciona la casa de perfumería destino...
-                  </option>
+                  <option value="">Selecciona la marca destino...</option>
                   {marcas
                     .filter((m) => m.id !== marcaAEliminar.id)
-                    .map((m) => {
-                      const cant = Number(m.total_productos ?? 0);
-                      return (
-                        <option key={m.id} value={m.id}>
-                          {m.nombre} ({m.tipo_comercial}) — {cant} perfumes
-                          actuales
-                        </option>
-                      );
-                    })}
+                    .map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {formatearDestinoOpcion(m)}
+                      </option>
+                    ))}
                 </select>
                 <small className="brand-delete-hint">
                   Ejemplo: Si "{marcaAEliminar.nombre}" fue un error tipográfico,
-                  puedes transferir sus perfumes a su firma oficial y la
+                  puedes transferir sus productos a la marca correcta y la
                   duplicada se eliminará limpiamente.
                 </small>
               </div>
@@ -153,11 +171,7 @@ export default function BrandDeleteModal({
               disabled={botonDeshabilitado}
               className="brand-btn-danger"
             >
-              {eliminando
-                ? "Procesando..."
-                : tienePerfumes
-                  ? "Transferir fragancias y retirar"
-                  : "Retirar firma"}
+              {textoConfirmar}
             </button>
           </div>
         </div>

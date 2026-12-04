@@ -1,0 +1,37 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import CosmeticsBrowser from "@/features/cosmetics/CosmeticsBrowser";
+import { obtenerCosmeticosTienda } from "@/lib/db";
+
+export const prerender = false;
+
+const db = Astro.locals.runtime?.env?.DB;
+const allCosmetics = await obtenerCosmeticosTienda(db);
+const categoryParam = Astro.url.searchParams.get("categoria") || "";
+const brandParam = Astro.url.searchParams.get("marca") || "";
+const queryParam = Astro.url.searchParams.get("q") || "";
+const pageParamRaw =
+  Astro.url.searchParams.get("pagina") ||
+  Astro.url.searchParams.get("page") ||
+  "1";
+const pageParam = parseInt(pageParamRaw, 10);
+const initialPage = isNaN(pageParam) || pageParam < 1 ? 1 : pageParam;
+
+const title = categoryParam
+  ? `Cosméticos · ${categoryParam} | Maison des Parfums`
+  : "Alta Cosmética y Maquillaje Original | Maison des Parfums";
+
+const description =
+  "Descubre nuestra cuidada selección de cosmética selectiva y maquillaje original de lujo en Perú. Atención en nuestra sede oficial en Tacna y envíos a todo el país.";
+---
+
+<Layout title={title} description={description} currentPath="/cosmeticos">
+  <CosmeticsBrowser
+    client:load
+    initialCosmetics={allCosmetics}
+    initialCategory={categoryParam}
+    initialBrand={brandParam}
+    initialQuery={queryParam}
+    initialPage={initialPage}
+  />
+</Layout>

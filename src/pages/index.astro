@@ -24,11 +24,14 @@ const defaultHeroSlides: BannerSlide[] = [
     ubicacion: "hero_home",
     titulo: "Encuentra una fragancia que hable por ti",
     subtitulo: "Fragancias originales · Selección exclusiva",
-    descripcion: "Descubre aromas que trascienden el tiempo y convierten tu esencia en una firma inolvidable.",
+    descripcion:
+      "Descubre aromas que trascienden el tiempo y convierten tu esencia en una firma inolvidable.",
     texto_boton: "Explorar perfumes",
     enlace_url: "/perfumes",
-    imagen_desktop: "https://images.unsplash.com/photo-1594036436267-2750a8ab2ae2?auto=format&fit=crop&w=1800&q=90",
-    imagen_mobile: "https://images.unsplash.com/photo-1594036436267-2750a8ab2ae2?auto=format&fit=crop&w=900&q=85",
+    imagen_desktop:
+      "https://images.unsplash.com/photo-1594036436267-2750a8ab2ae2?auto=format&fit=crop&w=1800&q=90",
+    imagen_mobile:
+      "https://images.unsplash.com/photo-1594036436267-2750a8ab2ae2?auto=format&fit=crop&w=900&q=85",
     orden: 0,
   },
   {
@@ -36,11 +39,14 @@ const defaultHeroSlides: BannerSlide[] = [
     ubicacion: "hero_home",
     titulo: "El arte de la distinción olfativa",
     subtitulo: "Casas de autor y alta perfumería europea",
-    descripcion: "Descubre aromas que trascienden el tiempo y convierten tu esencia en una firma inolvidable.",
+    descripcion:
+      "Descubre aromas que trascienden el tiempo y convierten tu esencia en una firma inolvidable.",
     texto_boton: "Ver Novedades",
     enlace_url: "/perfumes",
-    imagen_desktop: "https://images.unsplash.com/photo-1622618991746-fe6004db3a47?auto=format&fit=crop&w=1800&q=90",
-    imagen_mobile: "https://images.unsplash.com/photo-1622618991746-fe6004db3a47?auto=format&fit=crop&w=900&q=85",
+    imagen_desktop:
+      "https://images.unsplash.com/photo-1622618991746-fe6004db3a47?auto=format&fit=crop&w=1800&q=90",
+    imagen_mobile:
+      "https://images.unsplash.com/photo-1622618991746-fe6004db3a47?auto=format&fit=crop&w=900&q=85",
     orden: 1,
   },
   {
@@ -48,11 +54,14 @@ const defaultHeroSlides: BannerSlide[] = [
     ubicacion: "hero_home",
     titulo: "Asesoría cercana y personalizada",
     subtitulo: "Descubre notas creadas a la medida de tu estilo",
-    descripcion: "Atención boutique guiada por expertos para elegir tu firma olfativa ideal.",
+    descripcion:
+      "Atención boutique guiada por expertos para elegir tu firma olfativa ideal.",
     texto_boton: "Hablar con un asesor",
     enlace_url: "/contacto",
-    imagen_desktop: "https://images.unsplash.com/photo-1705936118918-870095881e61?auto=format&fit=crop&w=1800&q=90",
-    imagen_mobile: "https://images.unsplash.com/photo-1705936118918-870095881e61?auto=format&fit=crop&w=900&q=85",
+    imagen_desktop:
+      "https://images.unsplash.com/photo-1705936118918-870095881e61?auto=format&fit=crop&w=1800&q=90",
+    imagen_mobile:
+      "https://images.unsplash.com/photo-1705936118918-870095881e61?auto=format&fit=crop&w=900&q=85",
     orden: 2,
   },
   {
@@ -60,16 +69,20 @@ const defaultHeroSlides: BannerSlide[] = [
     ubicacion: "hero_home",
     titulo: "Alta cosmética y cuidado de lujo",
     subtitulo: "Cosmética selectiva · Selección exclusiva",
-    descripcion: "Descubre nuestra selección de cosmética selectiva y cuidado personal de las casas más prestigiosas.",
-    texto_boton: "Consultar selección",
-    enlace_url: "/contacto",
-    imagen_desktop: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1800&q=90",
-    imagen_mobile: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=85",
+    descripcion:
+      "Descubre nuestra selección de cosmética selectiva y cuidado personal de las casas más prestigiosas.",
+    texto_boton: "Explorar cosméticos",
+    enlace_url: "/cosmeticos",
+    imagen_desktop:
+      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1800&q=90",
+    imagen_mobile:
+      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=85",
     orden: 3,
   },
 ];
 
-const heroSlides = bannersDb && bannersDb.length > 0 ? bannersDb : defaultHeroSlides;
+const heroSlides =
+  bannersDb && bannersDb.length > 0 ? bannersDb : defaultHeroSlides;
 
 // Selección Híbrida Inteligente para la portada:
 // 1. Productos ordenados por último ingreso (más recientes primero)
@@ -104,9 +117,10 @@ for (const p of latestProducts) {
 
 // 4. Sección "Nuevos ingresos" (4 perfumes más recientes, evitando repetir los ya destacados)
 const recentCandidates = latestProducts.filter((p) => !featuredSet.has(p.id));
-const recentProducts = recentCandidates.length >= 4
-  ? recentCandidates.slice(0, 4)
-  : latestProducts.slice(0, 4);
+const recentProducts =
+  recentCandidates.length >= 4
+    ? recentCandidates.slice(0, 4)
+    : latestProducts.slice(0, 4);
 
 const categories: Gender[] = ["Hombre", "Mujer", "Unisex"];
 
@@ -117,7 +131,8 @@ const commercialCategories = [
     badge: "Tendencia & Estilo",
     tagline: "Grandes Firmas",
     title: "Diseñador",
-    description: "Chanel, Dior, Tom Ford & clásicos atemporales de la moda global.",
+    description:
+      "Chanel, Dior, Tom Ford & clásicos atemporales de la moda global.",
     image: "/assets/categories/categoria-disenador.jpg",
     link: "/perfumes?tipo=disenador",
   },
@@ -127,7 +142,8 @@ const commercialCategories = [
     badge: "Larga Fijación",
     tagline: "Tradición y Fijación",
     title: "Árabes",
-    description: "Oud majestuoso, aceites attar concentrados & estela legendaria infinita.",
+    description:
+      "Oud majestuoso, aceites attar concentrados & estela legendaria infinita.",
     image: "/assets/categories/categoria-arabes.jpg",
     link: "/perfumes?tipo=arabe",
   },
@@ -137,7 +153,8 @@ const commercialCategories = [
     badge: "Exclusividad",
     tagline: "Perfumería de Autor",
     title: "Nichos",
-    description: "Fórmulas raras, botánica selecta, acordes experimentales y piezas únicas.",
+    description:
+      "Fórmulas raras, botánica selecta, acordes experimentales y piezas únicas.",
     image: "/assets/categories/categoria-nichos.jpg",
     link: "/perfumes?tipo=nicho",
   },
@@ -147,7 +164,8 @@ const commercialCategories = [
     badge: "Prueba en Piel",
     tagline: "Muestras y Viajes",
     title: "Decants",
-    description: "Atomizadores de 3 ml, 5 ml y 10 ml para probar tu fragancia favorita antes de comprar",
+    description:
+      "Atomizadores de 3 ml, 5 ml y 10 ml para probar tu fragancia favorita antes de comprar",
     image: "/assets/categories/categoria-decants.jpg",
     link: "/perfumes?formato=decant",
   },
@@ -157,7 +175,8 @@ const commercialCategories = [
     badge: "Compra Inteligente",
     tagline: "Misma Esencia, Mejor Valor",
     title: "Testers",
-    description: "Fragancias 100% originales en presentación tester (caja neutra o sin celofán), con la misma duración y aroma.",
+    description:
+      "Fragancias 100% originales en presentación tester (caja neutra o sin celofán), con la misma duración y aroma.",
     image: "/assets/categories/categoria-testers.jpg",
     link: "/perfumes?formato=tester",
   },
@@ -166,13 +185,13 @@ const commercialCategories = [
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "Maison des Parfums",
-  "url": "https://maison.pe",
-  "potentialAction": {
+  name: "Maison des Parfums",
+  url: "https://maison.pe",
+  potentialAction: {
     "@type": "SearchAction",
-    "target": "https://maison.pe/perfumes?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
+    target: "https://maison.pe/perfumes?q={search_term_string}",
+    "query-input": "required name=search_term_string",
+  },
 };
 ---
 
@@ -180,14 +199,20 @@ const websiteSchema = {
   title="Maison des Parfums | Alta Perfumería en Perú"
   description="Descubre aromas que trascienden el tiempo. Selección de perfumes originales para hombre, mujer y unisex con atención y pedidos por WhatsApp."
 >
-  <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} slot="head" />
-
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(websiteSchema)}
+    slot="head"
+  />
   <main>
     <!-- Carrusel Hero Editorial (Opción A: Luxury Crossfade) -->
     <HeroCrossfadeCarousel client:load slides={heroSlides} />
 
     <!-- Barra de Pilares de Servicio y Confianza -->
-    <section class="trust-bar-section" aria-label="Pilares y servicios de Maison des Parfums">
+    <section
+      class="trust-bar-section"
+      aria-label="Pilares y servicios de Maison des Parfums"
+    >
       <div class="trust-bar-container">
         <a href="/contacto" class="trust-bar-item">
           <div class="trust-bar-icon">
@@ -245,28 +270,26 @@ const websiteSchema = {
         copy="Colecciones elegidas para acompañar tu estilo, tu energía y cada uno de tus momentos."
       />
       <div class="category-grid">
-        {
-          categories.map((gender) => (
-            <a class="category-card" href={`/perfumes?genero=${gender}`}>
-              <img
-                src={categoryImages[gender]}
-                alt={
-                  gender.toLowerCase() === "unisex"
-                    ? "Perfumes Unisex"
-                    : `Perfumes para ${gender.toLowerCase()}`
-                }
-                loading="lazy"
-              />
-              <span>
-                <small>Colección</small>
-                <strong>{gender}</strong>
-                <i>
-                  Descubrir <Icon name="arrow" size={16} />
-                </i>
-              </span>
-            </a>
-          ))
-        }
+        {categories.map((gender) => (
+          <a class="category-card" href={`/perfumes?genero=${gender}`}>
+            <img
+              src={categoryImages[gender]}
+              alt={
+                gender.toLowerCase() === "unisex"
+                  ? "Perfumes Unisex"
+                  : `Perfumes para ${gender.toLowerCase()}`
+              }
+              loading="lazy"
+            />
+            <span>
+              <small>Colección</small>
+              <strong>{gender}</strong>
+              <i>
+                Descubrir <Icon name="arrow" size={16} />
+              </i>
+            </span>
+          </a>
+        ))}
       </div>
     </section>
 
@@ -278,10 +301,14 @@ const websiteSchema = {
             eyebrow="Selección Maison"
             title="Fragancias destacadas"
           />
-          <a href="/perfumes" class="section-link">Ver toda la colección <Icon name="arrow" size={16} /></a>
+          <a href="/perfumes" class="section-link">
+            Ver toda la colección <Icon name="arrow" size={16} />
+          </a>
         </div>
         <div class="product-grid">
-          {featuredProducts.map((product) => <ProductCard product={product} />)}
+          {featuredProducts.map((product) => (
+            <ProductCard product={product} />
+          ))}
         </div>
       </section>
     )}
@@ -298,13 +325,17 @@ const websiteSchema = {
           <span class="commercial-eyebrow">Categorías Comerciales</span>
           <h2 class="commercial-title">Un universo de matices</h2>
           <p class="commercial-copy">
-            Cinco formas de vivir la alta perfumería: desde icónicas casas de moda internacionales
-            hasta creaciones de autor, acordes orientales, decants para descubrir y nuestra colección tester.
+            Cinco formas de vivir la alta perfumería: desde icónicas casas de
+            moda internacionales hasta creaciones de autor, acordes orientales,
+            decants para descubrir y nuestra colección tester.
           </p>
         </header>
 
         <!-- Carrusel rotativo (4 tarjetas visibles en desktop alternando las 5 opciones) -->
-        <CommercialCategoriesCarousel client:load categories={commercialCategories} />
+        <CommercialCategoriesCarousel
+          client:load
+          categories={commercialCategories}
+        />
       </div>
     </section>
 
@@ -313,7 +344,9 @@ const websiteSchema = {
       <div class="promo-copy">
         <p>El arte de elegir bien</p>
         <h2>
-          Tu aroma habla<br />antes que tú
+          Tu aroma habla
+          <br />
+          antes que tú
         </h2>
         <span>
           Recibe asesoría personalizada y encuentra esa fragancia que realmente
@@ -336,10 +369,14 @@ const websiteSchema = {
     <section class="products-section new-section">
       <div class="section-heading-row">
         <SectionTitle eyebrow="Recién llegados" title="Nuevos ingresos" />
-        <a href="/perfumes" class="section-link">Ver novedades <Icon name="arrow" size={16} /></a>
+        <a href="/perfumes" class="section-link">
+          Ver novedades <Icon name="arrow" size={16} />
+        </a>
       </div>
       <div class="product-grid four">
-        {recentProducts.map((product) => <ProductCard product={product} />)}
+        {recentProducts.map((product) => (
+          <ProductCard product={product} />
+        ))}
       </div>
     </section>
 
@@ -367,31 +404,6 @@ const websiteSchema = {
           Una selección de casas icónicas y perfumes con carácter excepcional.
         </p>
       </article>
-    </section>
-
-    <!-- Brand Story Section -->
-    <section class="brand-story">
-      <div class="story-monogram">M</div>
-      <div>
-        <p class="eyebrow">Nuestra maison</p>
-        <h2>
-          El perfume como<br />forma de expresión
-        </h2>
-      </div>
-      <div>
-        <p>
-          Creemos que una fragancia no solo se lleva: se recuerda. En Maison des
-          Parfums reunimos aromas con identidad para ayudarte a encontrar aquel
-          que cuente tu historia.
-        </p>
-        <a
-          href="/nosotros"
-          class="btn btn-outline"
-          style="border-color: var(--gold); color: var(--gold-light);"
-        >
-          Conoce nuestra historia <Icon name="arrow" />
-        </a>
-      </div>
     </section>
   </main>
 </Layout>

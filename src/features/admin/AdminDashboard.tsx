@@ -5,10 +5,13 @@ import type {
   MarcaAdminItem,
   FamiliaOlfativaItem,
 } from "@/types/database";
+import type { CosmeticAdminItem } from "@/types/cosmetic";
 import Icon from "@/components/ui/Icon";
 import { obtenerPrecioMinimoFrasco } from "@/lib/frascos";
 import ProductTable from "./ProductTable";
 import ProductFormPage from "./ProductFormPage";
+import CosmeticsTable from "./cosmetics/CosmeticsTable";
+import CosmeticFormPage from "./cosmetics/CosmeticFormPage";
 import CsvImportModal from "./CsvImportModal";
 import BrandsManagementPage from "./BrandsManagementPage";
 import BannersManagementPage from "./BannersManagementPage";
@@ -27,12 +30,20 @@ export default function AdminDashboard({ }: Props) {
   // Datos en vivo desde la base de datos
   const [productos, setProductos] = useState<ProductoAdminItem[]>([]);
   const [marcas, setMarcas] = useState<MarcaItem[]>([]);
+  const [marcasCosmeticos, setMarcasCosmeticos] = useState<MarcaItem[]>([]);
   const [marcasAdmin, setMarcasAdmin] = useState<MarcaAdminItem[]>([]);
   const [familias, setFamilias] = useState<FamiliaOlfativaItem[]>([]);
 
   // Estados de vista de producto (Página dedicada - Opción A)
   const [vistaProducto, setVistaProducto] = useState<"tabla" | "formulario">("tabla");
   const [productoEnEdicion, setProductoEnEdicion] = useState<ProductoAdminItem | null>(null);
+
+  // Estados de vista de cosméticos (módulo independiente)
+  const [cosmeticos, setCosmeticos] = useState<CosmeticAdminItem[]>([]);
+  const [vistaCosmetico, setVistaCosmetico] = useState<"tabla" | "formulario">("tabla");
+  const [cosmeticoEnEdicion, setCosmeticoEnEdicion] = useState<CosmeticAdminItem | null>(null);
+  const [cosmeticoAEliminar, setCosmeticoAEliminar] = useState<{ id: number; nombre: string } | null>(null);
+  const [eliminandoCosmetico, setEliminandoCosmetico] = useState(false);
 
   // Modal de importación masiva CSV
   const [mostrarModalCsv, setMostrarModalCsv] = useState(false);
@@ -49,7 +60,7 @@ export default function AdminDashboard({ }: Props) {
     window.setTimeout(() => setToastMensaje(""), 3500);
   };
 
-  // Cargar casas de perfumería con métricas completas
+  // Cargar marcas completas y segmentar las disponibles para perfumería vs cosméticos
   const cargarMarcas = useCallback(async () => {
     try {
       const resp = await fetch("/api/admin/brands");
@@ -57,11 +68,14 @@ export default function AdminDashboard({ }: Props) {
         const datos = await resp.json();
         if (datos.marcas) {
           setMarcasAdmin(datos.marcas);
-          setMarcas(datos.marcas);
+          setMarcas(
+            datos.marcas.filter((m: MarcaAdminItem) => m.en_perfumes !== false),
+          );
+          setMarcasCosmeticos(datos.marcas);
         }
       }
     } catch (error) {
-      console.error("Error al cargar casas de perfumería:", error);
+      console.error("Error al cargar marcas:", error);
     }
   }, []);
 
@@ -74,6 +88,11 @@ export default function AdminDashboard({ }: Props) {
         if (datos.familias) setFamilias(datos.familias);
         if (datos.marcas) {
           setMarcas(datos.marcas);
+        }
+        if (datos.marcasCosmeticos) {
+          setMarcasCosmeticos(datos.marcasCosmeticos);
+        } else if (datos.marcas) {
+          setMarcasCosmeticos(datos.marcas);
         }
       }
     } catch (error) {
@@ -97,13 +116,27 @@ export default function AdminDashboard({ }: Props) {
     }
   }, []);
 
+  // Cargar lista completa de cosméticos
+  const cargarCosmeticos = useCallback(async () => {
+    try {
+      const resp = await fetch("/api/admin/cosmetics");
+      if (resp.ok) {
+        const lista = await resp.json();
+        setCosmeticos(lista);
+      }
+    } catch (error) {
+      console.error("Error al cargar cosméticos:", error);
+    }
+  }, []);
+
   useEffect(() => {
     if (logged) {
       cargarMarcas();
       cargarMetadatos();
       cargarProductos();
+      cargarCosmeticos();
     }
-  }, [logged, cargarMarcas, cargarMetadatos, cargarProductos]);
+  }, [logged, cargarMarcas, cargarMetadatos, cargarProductos, cargarCosmeticos]);
 
   // Recarga reactiva de productos cada vez que el usuario ingresa a la sección de catálogo
   useEffect(() => {
@@ -111,6 +144,13 @@ export default function AdminDashboard({ }: Props) {
       cargarProductos();
     }
   }, [section, vistaProducto, logged, cargarProductos]);
+
+  // Recarga reactiva de cosméticos al entrar a la sección
+  useEffect(() => {
+    if (logged && section === "cosmetics" && vistaCosmetico === "tabla") {
+      cargarCosmeticos();
+    }
+  }, [section, vistaCosmetico, logged, cargarCosmeticos]);
 
   // Recarga reactiva de marcas cada vez que el usuario ingresa a Casas de Perfumería
   useEffect(() => {
@@ -185,6 +225,79 @@ export default function AdminDashboard({ }: Props) {
     }
   };
 
+  // Manejadores de acciones CRUD de Cosméticos
+  const manejarAbrirCreacionCosmetico = () => {
+    setCosmeticoEnEdicion(null);
+    setVistaCosmetico("formulario");
+  };
+
+  const manejarAbrirEdicionCosmetico = (cosmetico: CosmeticAdminItem) => {
+    setCosmeticoEnEdicion(cosmetico);
+    setVistaCosmetico("formulario");
+  };
+
+  const manejarAlternarVisibilidadCosmetico = async (
+    id: number,
+    actualActivo: boolean,
+  ) => {
+    try {
+      const nuevoEstado = !actualActivo;
+      const resp = await fetch("/api/admin/cosmetics", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, activo: nuevoEstado }),
+      });
+
+      if (resp.ok) {
+        setCosmeticos((prev) =>
+          prev.map((item) =>
+            item.id === id ? { ...item, activo: nuevoEstado } : item,
+          ),
+        );
+        mostrarToast(
+          nuevoEstado
+            ? "✓ Cosmético activado en el catálogo."
+            : "✓ Cosmético cambiado a borrador.",
+        );
+      } else {
+        mostrarToast("⚠ No se pudo actualizar el estado del cosmético.");
+      }
+    } catch {
+      mostrarToast("⚠ Error de conexión al actualizar estado.");
+    }
+  };
+
+  const solicitarEliminarCosmetico = (id: number, nombre: string) => {
+    setCosmeticoAEliminar({ id, nombre });
+  };
+
+  const ejecutarEliminarCosmetico = async () => {
+    if (!cosmeticoAEliminar) return;
+
+    setEliminandoCosmetico(true);
+    try {
+      const resp = await fetch(`/api/admin/cosmetics?id=${cosmeticoAEliminar.id}`, {
+        method: "DELETE",
+      });
+
+      const resultado = await resp.json();
+
+      if (resp.ok) {
+        setCosmeticos((prev) => prev.filter((c) => c.id !== cosmeticoAEliminar.id));
+        mostrarToast(
+          `✓ ${resultado.mensaje || "Cosmético eliminado correctamente."}`,
+        );
+        setCosmeticoAEliminar(null);
+      } else {
+        mostrarToast(`⚠ ${resultado.error || "Error al eliminar el cosmético."}`);
+      }
+    } catch {
+      mostrarToast("⚠ Error de comunicación con el servidor.");
+    } finally {
+      setEliminandoCosmetico(false);
+    }
+  };
+
   // Pantalla de acceso / login
   if (!logged) {
     return (
@@ -232,7 +345,8 @@ export default function AdminDashboard({ }: Props) {
   const menu = [
     ["dashboard", "Inicio"],
     ["products", "Productos y Catálogo"],
-    ["brands", "Casas de Perfumería"],
+    ["cosmetics", "Cosméticos"],
+    ["brands", "Marcas y Casas"],
     ["banners", "Banners y Carruseles"],
     ["settings", "Configuración Comercial"],
   ];
@@ -249,12 +363,9 @@ export default function AdminDashboard({ }: Props) {
               className={section === item[0] ? "active" : ""}
               key={item[0]}
               onClick={() => {
-                if (item[0] === "banners" || item[0] === "settings") {
-                  // Desactivado temporalmente a solicitud: permanece en la misma pantalla sin acción
-                  return;
-                }
                 setSection(item[0]);
                 setVistaProducto("tabla");
+                setVistaCosmetico("tabla");
               }}
               type="button"
             >
@@ -270,7 +381,10 @@ export default function AdminDashboard({ }: Props) {
 
       {/* CONTENIDO PRINCIPAL */}
       <section className="admin-content">
-        {!(section === "products" && vistaProducto === "formulario") && (
+        {!(
+          (section === "products" && vistaProducto === "formulario") ||
+          (section === "cosmetics" && vistaCosmetico === "formulario")
+        ) && (
           <header>
             <div>
               <p>Maison des Parfums · Panel de Control</p>
@@ -362,6 +476,11 @@ export default function AdminDashboard({ }: Props) {
                   Borradores / Inactivos:{" "}
                   <strong>{productos.filter((p) => !p.activo).length}</strong>
                 </p>
+                <p>
+                  <i />
+                  Cosméticos publicados:{" "}
+                  <strong>{cosmeticos.filter((c) => c.activo).length}</strong>
+                </p>
               </article>
             </div>
           </>
@@ -403,13 +522,47 @@ export default function AdminDashboard({ }: Props) {
           )
         )}
 
-        {/* 3. SECCIÓN MARCAS / CASAS DE PERFUMERÍA */}
+        {/* 2B. SECCIÓN COSMÉTICOS */}
+        {section === "cosmetics" && (
+          vistaCosmetico === "formulario" ? (
+            <CosmeticFormPage
+              key={cosmeticoEnEdicion?.id ?? "nuevo-cosmetico"}
+              initialCosmetic={cosmeticoEnEdicion}
+              marcasDisponibles={
+                marcasCosmeticos.length > 0 ? marcasCosmeticos : marcas
+              }
+              onBack={() => {
+                setVistaCosmetico("tabla");
+                setCosmeticoEnEdicion(null);
+              }}
+              onSuccess={(mensaje) => {
+                mostrarToast(mensaje);
+                cargarCosmeticos();
+              }}
+              onReloadMetadata={cargarMetadatos}
+            />
+          ) : (
+            <CosmeticsTable
+              cosmetics={cosmeticos}
+              onEdit={manejarAbrirEdicionCosmetico}
+              onToggleActive={manejarAlternarVisibilidadCosmetico}
+              onDelete={solicitarEliminarCosmetico}
+              onAddNew={manejarAbrirCreacionCosmetico}
+            />
+          )
+        )}
+
+        {/* 3. SECCIÓN MARCAS Y CASAS */}
         {section === "brands" && (
           <BrandsManagementPage
             marcas={marcasAdmin}
             onRecargarMarcas={async () => {
-              await cargarMarcas();
-              await cargarProductos();
+              await Promise.all([
+                cargarMarcas(),
+                cargarMetadatos(),
+                cargarProductos(),
+                cargarCosmeticos(),
+              ]);
             }}
             onMostrarToast={mostrarToast}
           />
@@ -473,6 +626,48 @@ export default function AdminDashboard({ }: Props) {
                 }}
               >
                 Esta acción eliminará el perfume, sus presentaciones y sus opciones de decants de forma permanente.
+              </div>
+            </div>
+          ) : null
+        }
+      />
+
+      {/* MODAL REUTILIZABLE DE CONFIRMACIÓN (ELIMINAR COSMÉTICO) */}
+      <ConfirmModal
+        isOpen={Boolean(cosmeticoAEliminar)}
+        onClose={() => !eliminandoCosmetico && setCosmeticoAEliminar(null)}
+        onConfirm={ejecutarEliminarCosmetico}
+        title="¿Eliminar cosmético definitivamente?"
+        subtitle="Gestión de Cosméticos"
+        confirmText="Eliminar cosmético"
+        cancelText="Cancelar"
+        variant="danger"
+        isLoading={eliminandoCosmetico}
+        message={
+          cosmeticoAEliminar ? (
+            <div>
+              <p
+                style={{
+                  margin: "0 0 14px 0",
+                  fontSize: "14px",
+                  color: "var(--ink)",
+                  lineHeight: "1.5",
+                }}
+              >
+                ¿Estás seguro de retirar <strong>"{cosmeticoAEliminar.nombre}"</strong> de la colección de cosméticos?
+              </p>
+              <div
+                style={{
+                  padding: "12px 14px",
+                  background: "rgba(185, 28, 28, 0.08)",
+                  border: "1px solid rgba(185, 28, 28, 0.22)",
+                  borderRadius: "4px",
+                  fontSize: "12px",
+                  color: "#991b1b",
+                  lineHeight: "1.5",
+                }}
+              >
+                Esta acción eliminará el cosmético y sus imágenes asociadas de forma permanente.
               </div>
             </div>
           ) : null

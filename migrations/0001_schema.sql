@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS marcas (
     pais_origen TEXT,
     tipo_comercial TEXT DEFAULT 'disenador' CHECK(tipo_comercial IN ('disenador', 'arabe', 'nicho')),
     logo_key TEXT,
+    en_perfumes INTEGER NOT NULL DEFAULT 1 CHECK(en_perfumes IN (0, 1)),
     activo INTEGER NOT NULL DEFAULT 1 CHECK(activo IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
     updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
@@ -289,6 +290,38 @@ CREATE TABLE IF NOT EXISTS configuracion_tienda (
 );
 
 -- -----------------------------------------------------------------------------
+-- 7B. CATÁLOGO INDEPENDIENTE DE COSMÉTICOS
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS cosmeticos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id INTEGER NOT NULL REFERENCES marcas(id) ON DELETE RESTRICT,
+    nombre TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    categoria TEXT NOT NULL DEFAULT 'Rostro' CHECK(categoria IN ('Labios', 'Rostro', 'Ojos y Cejas', 'Cuidado', 'Otros')),
+    precio_centimos INTEGER NOT NULL CHECK(precio_centimos >= 0),
+    precio_referencia_centimos INTEGER CHECK(precio_referencia_centimos IS NULL OR precio_referencia_centimos >= 0),
+    descripcion TEXT,
+    caracteristicas TEXT,
+    etiqueta_destacada TEXT NOT NULL DEFAULT 'ninguna' CHECK(etiqueta_destacada IN ('ninguna', 'nuevo', 'mas_vendido', 'edicion_limitada')),
+    estado TEXT NOT NULL DEFAULT 'borrador' CHECK(estado IN ('borrador', 'publicado', 'archivado')),
+    es_destacado INTEGER NOT NULL DEFAULT 0 CHECK(es_destacado IN (0, 1)),
+    publicado_en TEXT,
+    created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+    updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+);
+
+CREATE TABLE IF NOT EXISTS imagenes_cosmetico (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cosmetico_id INTEGER NOT NULL REFERENCES cosmeticos(id) ON DELETE CASCADE,
+    clave_archivo TEXT NOT NULL,
+    texto_alternativo TEXT,
+    orden INTEGER NOT NULL DEFAULT 0 CHECK(orden >= 0),
+    es_principal INTEGER NOT NULL DEFAULT 0 CHECK(es_principal IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+);
+
+-- -----------------------------------------------------------------------------
 -- 8. ÍNDICES OPTIMIZADOS
 -- -----------------------------------------------------------------------------
 
@@ -316,6 +349,14 @@ CREATE INDEX IF NOT EXISTS idx_movimientos_inv_fecha ON movimientos_inventario(c
 -- Índice único parcial: máximo una imagen principal por producto
 CREATE UNIQUE INDEX IF NOT EXISTS idx_producto_imagen_principal 
 ON imagenes_producto(producto_id) WHERE es_principal = 1;
+
+-- Cosméticos
+CREATE INDEX IF NOT EXISTS idx_cosmeticos_estado ON cosmeticos(estado);
+CREATE INDEX IF NOT EXISTS idx_cosmeticos_categoria ON cosmeticos(categoria);
+CREATE INDEX IF NOT EXISTS idx_cosmeticos_marca ON cosmeticos(marca_id);
+CREATE INDEX IF NOT EXISTS idx_imagenes_cosmetico_cosmetico ON imagenes_cosmetico(cosmetico_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cosmetico_imagen_principal
+ON imagenes_cosmetico(cosmetico_id) WHERE es_principal = 1;
 
 -- -----------------------------------------------------------------------------
 -- 9. TRIGGERS PARA ACTUALIZACIÓN AUTOMÁTICA DE updated_at
@@ -354,6 +395,11 @@ END;
 CREATE TRIGGER IF NOT EXISTS trg_configuracion_updated_at AFTER UPDATE ON configuracion_tienda
 BEGIN
     UPDATE configuracion_tienda SET updated_at = CURRENT_TIMESTAMP WHERE clave = NEW.clave;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_cosmeticos_updated_at AFTER UPDATE ON cosmeticos
+BEGIN
+    UPDATE cosmeticos SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
 END;
 
 -- -----------------------------------------------------------------------------

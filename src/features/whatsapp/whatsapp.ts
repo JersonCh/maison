@@ -1,5 +1,6 @@
 import type { CartLine } from "@/types/cart";
 import type { Product } from "@/types/product";
+import type { Cosmetic } from "@/types/cosmetic";
 import { formatPrice } from "@/lib/formatters";
 
 export const DEFAULT_WHATSAPP_NUMBER = "51954159831";
@@ -36,10 +37,12 @@ export function getStorePhone(): string {
  */
 export function buildCartMessage(lines: CartLine[], total: number): string {
   const itemsText = lines
-    .map(
-      (line) =>
-        `• ${line.product.name} — ${line.size} x${line.qty} — ${formatPrice(line.price * line.qty)}`,
-    )
+    .map((line) => {
+      if (line.kind === "cosmetico") {
+        return `• ${line.brand} - ${line.name} x${line.qty} — ${formatPrice(line.price * line.qty)}`;
+      }
+      return `• ${line.name} — ${line.size} x${line.qty} — ${formatPrice(line.price * line.qty)}`;
+    })
     .join("\n");
 
   return `Hola Maison des Parfums, deseo solicitar:\n${itemsText}\n\nTotal: ${formatPrice(total)}`;
@@ -65,5 +68,17 @@ export function buildProductInquiryWhatsAppUrl(
   const targetPhone = normalizarTelefonoWhatsApp(phone || getStorePhone());
   const sizeText = size ? ` ${size}` : "";
   const rawMessage = `Hola Maison des Parfums, deseo consultar por el perfume ${product.brand} - ${product.name}${sizeText}. ¿Tienen disponibilidad?`;
+  return `https://wa.me/${targetPhone}?text=${encodeURIComponent(rawMessage)}`;
+}
+
+/**
+ * Builds the URL to consult about a specific cosmetic item.
+ */
+export function buildCosmeticInquiryWhatsAppUrl(
+  cosmetic: Cosmetic,
+  phone?: string,
+): string {
+  const targetPhone = normalizarTelefonoWhatsApp(phone || getStorePhone());
+  const rawMessage = `Hola Maison des Parfums, deseo consultar por el cosmético ${cosmetic.brand} - ${cosmetic.name}. ¿Tienen disponibilidad?`;
   return `https://wa.me/${targetPhone}?text=${encodeURIComponent(rawMessage)}`;
 }

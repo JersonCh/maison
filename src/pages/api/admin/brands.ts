@@ -26,11 +26,13 @@ export const GET: APIRoute = async ({ locals }) => {
 
     const marcas = await obtenerMarcasAdmin(db);
 
+    const marcasPerfumes = marcas.filter((m) => m.en_perfumes !== false);
     const metricas = {
       total: marcas.length,
-      disenador: marcas.filter((m) => m.tipo_comercial === "disenador").length,
-      arabe: marcas.filter((m) => m.tipo_comercial === "arabe").length,
-      nicho: marcas.filter((m) => m.tipo_comercial === "nicho").length,
+      disenador: marcasPerfumes.filter((m) => m.tipo_comercial === "disenador").length,
+      arabe: marcasPerfumes.filter((m) => m.tipo_comercial === "arabe").length,
+      nicho: marcasPerfumes.filter((m) => m.tipo_comercial === "nicho").length,
+      cosmeticos: marcas.filter((m) => m.en_perfumes === false).length,
       activas: marcas.filter((m) => m.activo).length,
     };
 
@@ -69,10 +71,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const slug = payload?.slug ? String(payload.slug).trim() : undefined;
     const tipoComercial = (payload?.tipo_comercial || "disenador") as CommercialType;
     const paisOrigen = payload?.pais_origen ? String(payload.pais_origen).trim() : undefined;
+    const enPerfumes =
+      payload?.en_perfumes !== undefined ? Boolean(payload.en_perfumes) : true;
 
     if (!nombre) {
       return new Response(
-        JSON.stringify({ error: "El nombre de la casa de perfumería es obligatorio." }),
+        JSON.stringify({ error: "El nombre de la marca es obligatorio." }),
         { status: 400, headers: { "Content-Type": "application/json" } },
       );
     }
@@ -82,6 +86,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       slug,
       tipo_comercial: tipoComercial,
       pais_origen: paisOrigen,
+      en_perfumes: enPerfumes,
     });
 
     return new Response(
@@ -122,17 +127,19 @@ export const PUT: APIRoute = async ({ request, locals }) => {
     const tipoComercial = (payload?.tipo_comercial || "disenador") as CommercialType;
     const paisOrigen = payload?.pais_origen ? String(payload.pais_origen).trim() : undefined;
     const activo = payload?.activo !== undefined ? Boolean(payload.activo) : undefined;
+    const enPerfumes =
+      payload?.en_perfumes !== undefined ? Boolean(payload.en_perfumes) : undefined;
 
     if (!id || Number.isNaN(id)) {
       return new Response(
-        JSON.stringify({ error: "ID de casa de perfumería no válido." }),
+        JSON.stringify({ error: "ID de marca no válido." }),
         { status: 400, headers: { "Content-Type": "application/json" } },
       );
     }
 
     if (!nombre) {
       return new Response(
-        JSON.stringify({ error: "El nombre de la casa de perfumería es obligatorio." }),
+        JSON.stringify({ error: "El nombre de la marca es obligatorio." }),
         { status: 400, headers: { "Content-Type": "application/json" } },
       );
     }
@@ -143,6 +150,7 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       tipo_comercial: tipoComercial,
       pais_origen: paisOrigen,
       activo,
+      en_perfumes: enPerfumes,
     });
 
     return new Response(

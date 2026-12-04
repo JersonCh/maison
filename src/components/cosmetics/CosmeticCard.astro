@@ -1,0 +1,55 @@
+---
+import { obtenerEtiquetaCosmeticoTexto, type Cosmetic } from "@/types/cosmetic";
+import { formatPrice, formatDiscount } from "@/lib/formatters";
+import CosmeticQuickAddButton from "./CosmeticQuickAddButton";
+import Icon from "@/components/ui/Icon";
+
+interface Props {
+  cosmetic: Cosmetic;
+}
+
+const { cosmetic } = Astro.props;
+const discount = formatDiscount(cosmetic.price, cosmetic.oldPrice);
+const cosmeticUrl = `/cosmeticos/${cosmetic.slug}`;
+const badgeLabel = obtenerEtiquetaCosmeticoTexto(cosmetic.label);
+---
+
+<article class="product-card">
+  <div class="product-photo">
+    {discount && <span class="sale-badge">{discount}</span>}
+    {badgeLabel && <span class="new-badge">{badgeLabel}</span>}
+    <a
+      href={cosmeticUrl}
+      aria-label={`Ver detalles de ${cosmetic.brand} ${cosmetic.name}`}
+    >
+      <img
+        src={cosmetic.image || "/assets/imagenxdefecto.svg"}
+        alt={`${cosmetic.brand} ${cosmetic.name}`}
+        loading="lazy"
+        decoding="async"
+        width="450"
+        height="450"
+      />
+    </a>
+    <CosmeticQuickAddButton
+      client:visible
+      cosmeticId={cosmetic.id}
+      cosmeticName={cosmetic.name}
+    />
+  </div>
+
+  <div class="product-copy">
+    <p class="brand">{cosmetic.brand}</p>
+    <h3>
+      <a href={cosmeticUrl}>{cosmetic.name}</a>
+    </h3>
+    <p class="meta">Cosmética Selectiva · {cosmetic.category}</p>
+    <div class="price-row">
+      <strong>{formatPrice(cosmetic.price)}</strong>
+      {cosmetic.oldPrice && <s>{formatPrice(cosmetic.oldPrice)}</s>}
+    </div>
+    <a class="detail-link" href={cosmeticUrl}>
+      Ver detalles <Icon name="arrow" size={16} />
+    </a>
+  </div>
+</article>

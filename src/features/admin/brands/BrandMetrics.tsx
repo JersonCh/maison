@@ -6,6 +6,7 @@ interface BrandMetricsProps {
     disenador: number;
     arabe: number;
     nicho: number;
+    cosmeticos: number;
   };
   filtroLinea: FiltroLinea;
   onSelectFiltro: (filtro: FiltroLinea) => void;
@@ -19,7 +20,7 @@ export default function BrandMetrics({
   const items = [
     {
       id: "todas" as FiltroLinea,
-      label: "Total Casas",
+      label: "Total Marcas",
       count: metricas.total,
       hasDot: false,
     },
@@ -39,6 +40,12 @@ export default function BrandMetrics({
       id: "nicho" as FiltroLinea,
       label: "Nicho / Autor",
       count: metricas.nicho,
+      hasDot: true,
+    },
+    {
+      id: "cosmeticos" as FiltroLinea,
+      label: "Solo Cosméticos",
+      count: metricas.cosmeticos,
       hasDot: true,
     },
   ];

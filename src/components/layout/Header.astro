@@ -16,6 +16,7 @@ const { currentPath = "/", currentGender = "" } = Astro.props;
 const navItems = [
     { label: "Inicio", href: "/" },
     { label: "Perfumes", href: "/perfumes" },
+    { label: "Cosméticos", href: "/cosmeticos" },
     { label: "Hombre", href: "/perfumes?genero=Hombre", gender: "Hombre" },
     { label: "Mujer", href: "/perfumes?genero=Mujer", gender: "Mujer" },
     { label: "Unisex", href: "/perfumes?genero=Unisex", gender: "Unisex" },
@@ -32,22 +33,26 @@ const navItems = [
         class="logo-button"
         aria-label="Ir al inicio de Maison des Parfums"
     >
-        <img src="/assets/brand/logo-no-fondo300.png" alt="Maison des Parfums" />
+        <img
+            src="/assets/brand/logo-no-fondo300.png"
+            alt="Maison des Parfums"
+        />
     </a>
 
     <nav>
-        {
-            navItems.map((item) => {
-                const isActive = item.gender
-                    ? currentGender?.toLowerCase() === item.gender.toLowerCase()
-                    : !currentGender && currentPath === item.href;
-                return (
-                    <a href={item.href} class={isActive ? "active" : ""}>
-                        {item.label}
-                    </a>
-                );
-            })
-        }
+        {navItems.map((item) => {
+            const isActive = item.gender
+                ? currentGender?.toLowerCase() === item.gender.toLowerCase()
+                : !currentGender &&
+                  (currentPath === item.href ||
+                      (item.href === "/cosmeticos" &&
+                          currentPath.startsWith("/cosmeticos")));
+            return (
+                <a href={item.href} class={isActive ? "active" : ""}>
+                    {item.label}
+                </a>
+            );
+        })}
     </nav>
 
     <div class="header-actions">

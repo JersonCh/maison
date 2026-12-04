@@ -9,6 +9,7 @@ import Icon from "@/components/ui/Icon";
 const navLinks = [
     { label: "Inicio", href: "/" },
     { label: "Perfumes", href: "/perfumes" },
+    { label: "Cosméticos", href: "/cosmeticos" },
     { label: "Hombre", href: "/perfumes?genero=Hombre" },
     { label: "Mujer", href: "/perfumes?genero=Mujer" },
     { label: "Unisex", href: "/perfumes?genero=Unisex" },

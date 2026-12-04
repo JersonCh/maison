@@ -113,8 +113,10 @@ export interface MarcaAdminItem {
   slug: string;
   pais_origen?: string | null;
   tipo_comercial: "disenador" | "arabe" | "nicho";
+  en_perfumes?: boolean;
   activo: boolean;
   total_productos: number;
+  total_cosmeticos?: number;
   created_at?: string;
   updated_at?: string;
 }
