@@ -3,6 +3,7 @@ import type { ProductoAdminItem } from "@/types/database";
 import { TAMANOS_FRASCO_ESTANDAR } from "@/lib/frascos";
 import Icon from "@/components/ui/Icon";
 import AdminPagination from "@/components/admin/AdminPagination";
+import FilterSelect, { type FilterSelectOption } from "@/components/ui/FilterSelect";
 
 interface Props {
   products: ProductoAdminItem[];
@@ -28,11 +29,82 @@ export const esFotoPendiente = (p: ProductoAdminItem) => {
 export const tieneDecants = (p: ProductoAdminItem) => {
   return Boolean(
     p.tiene_decants ||
-      p.precio_decant_3ml ||
-      p.precio_decant_5ml ||
-      p.precio_decant_10ml,
+    p.precio_decant_3ml ||
+    p.precio_decant_5ml ||
+    p.precio_decant_10ml,
   );
 };
+
+const LINEA_OPTIONS: FilterSelectOption[] = [
+  { value: "", label: "Todas las líneas" },
+  { value: "disenador", label: "Diseñador" },
+  { value: "arabe", label: "Árabes" },
+  { value: "nicho", label: "Nichos" },
+];
+
+const GENERO_OPTIONS: FilterSelectOption[] = [
+  { value: "", label: "Todos los géneros" },
+  { value: "unisex", label: "Unisex" },
+  { value: "hombre", label: "Hombre" },
+  { value: "mujer", label: "Mujer" },
+];
+
+function cumpleFiltrosProducto(
+  p: ProductoAdminItem,
+  filtros: {
+    busqueda: string;
+    filtroGenero: string;
+    filtroTipo: string;
+    filtroMarca: string;
+    filtroDecants: string;
+    filtroFotos: string;
+  },
+): boolean {
+  const {
+    busqueda,
+    filtroGenero,
+    filtroTipo,
+    filtroMarca,
+    filtroDecants,
+    filtroFotos,
+  } = filtros;
+
+  if (
+    busqueda &&
+    !`${p.marca} ${p.nombre} ${p.familia_olfativa || ""}`
+      .toLowerCase()
+      .includes(busqueda.toLowerCase())
+  ) {
+    return false;
+  }
+
+  if (
+    filtroGenero &&
+    p.genero.toLowerCase() !== filtroGenero.toLowerCase()
+  ) {
+    return false;
+  }
+
+  if (filtroTipo && p.tipo_comercial !== filtroTipo) {
+    return false;
+  }
+
+  if (
+    filtroMarca &&
+    p.marca.trim().toLowerCase() !== filtroMarca.trim().toLowerCase()
+  ) {
+    return false;
+  }
+
+  if (filtroDecants === "con_decants" && !tieneDecants(p)) return false;
+  if (filtroDecants === "sin_decants" && tieneDecants(p)) return false;
+
+  const sinFoto = esFotoPendiente(p);
+  if (filtroFotos === "pendientes" && !sinFoto) return false;
+  if (filtroFotos === "con_foto" && sinFoto) return false;
+
+  return true;
+}
 
 export default function ProductTable({
   products,
@@ -41,13 +113,42 @@ export default function ProductTable({
   onDelete,
   onAddNew,
   onOpenImportCsv,
-}: Props) {
+}: Readonly<Props>) {
   const [busqueda, setBusqueda] = useState("");
-  const [filtroGenero, setFiltroGenero] = useState<string>("todos");
-  const [filtroTipo, setFiltroTipo] = useState<string>("todos");
-  const [filtroDecants, setFiltroDecants] = useState<string>("todos");
-  const [filtroFotos, setFiltroFotos] = useState<string>("todos");
+  const [filtroGenero, setFiltroGenero] = useState<string>("");
+  const [filtroTipo, setFiltroTipo] = useState<string>("");
+  const [filtroMarca, setFiltroMarca] = useState<string>("");
+  const [filtroDecants, setFiltroDecants] = useState<string>("");
+  const [filtroFotos, setFiltroFotos] = useState<string>("");
   const [paginaActual, setPaginaActual] = useState(1);
+
+  const marcasDisponibles = useMemo(() => {
+    const origen = filtroTipo
+      ? products.filter((p) => p.tipo_comercial === filtroTipo)
+      : products;
+    return Array.from(
+      new Set(origen.map((p) => p.marca.trim()).filter(Boolean)),
+    ).sort((a, b) => a.localeCompare(b));
+  }, [products, filtroTipo]);
+
+  const brandOptions = useMemo<FilterSelectOption[]>(
+    () => [
+      { value: "", label: "Todas las marcas" },
+      ...marcasDisponibles.map((m) => ({ value: m, label: m })),
+    ],
+    [marcasDisponibles],
+  );
+
+  useEffect(() => {
+    if (
+      filtroMarca &&
+      !marcasDisponibles.some(
+        (m) => m.toLowerCase() === filtroMarca.trim().toLowerCase(),
+      )
+    ) {
+      setFiltroMarca("");
+    }
+  }, [filtroMarca, marcasDisponibles]);
 
   // Contadores dinámicos para los selectores
   const totalPendientesFoto = useMemo(() => {
@@ -58,63 +159,62 @@ export default function ProductTable({
     return products.filter(tieneDecants).length;
   }, [products]);
 
+  const decantsOptions = useMemo<FilterSelectOption[]>(() => {
+    const etiquetaConDecants =
+      totalConDecants > 0 ? `✦ Con Decants (${totalConDecants})` : "✦ Con Decants";
+    return [
+      { value: "", label: "Decants: Todos" },
+      { value: "con_decants", label: etiquetaConDecants },
+      { value: "sin_decants", label: "Solo frascos sellados" },
+    ];
+  }, [totalConDecants]);
+
+  const fotosOptions = useMemo<FilterSelectOption[]>(() => {
+    const etiquetaPendientes =
+      totalPendientesFoto > 0
+        ? `Pendientes de foto (${totalPendientesFoto})`
+        : "Pendientes de foto";
+    return [
+      { value: "", label: "Fotos: Todas" },
+      { value: "con_foto", label: "Con fotografías oficiales" },
+      { value: "pendientes", label: etiquetaPendientes },
+    ];
+  }, [totalPendientesFoto]);
+
   const hayFiltrosActivos = useMemo(() => {
     return (
       Boolean(busqueda.trim()) ||
-      filtroGenero !== "todos" ||
-      filtroTipo !== "todos" ||
-      filtroDecants !== "todos" ||
-      filtroFotos !== "todos"
+      Boolean(filtroGenero) ||
+      Boolean(filtroTipo) ||
+      Boolean(filtroMarca) ||
+      Boolean(filtroDecants) ||
+      Boolean(filtroFotos)
     );
-  }, [busqueda, filtroGenero, filtroTipo, filtroDecants, filtroFotos]);
+  }, [busqueda, filtroGenero, filtroTipo, filtroMarca, filtroDecants, filtroFotos]);
 
   const limpiarFiltros = () => {
     setBusqueda("");
-    setFiltroGenero("todos");
-    setFiltroTipo("todos");
-    setFiltroDecants("todos");
-    setFiltroFotos("todos");
+    setFiltroGenero("");
+    setFiltroTipo("");
+    setFiltroMarca("");
+    setFiltroDecants("");
+    setFiltroFotos("");
     setPaginaActual(1);
   };
 
   // Filtrado de productos multi-criterio
   const productosFiltrados = useMemo(() => {
-    return products.filter((p) => {
-      const coincideTexto =
-        `${p.marca} ${p.nombre} ${p.familia_olfativa || ""}`
-          .toLowerCase()
-          .includes(busqueda.toLowerCase());
-
-      const coincideGenero =
-        filtroGenero === "todos" ||
-        p.genero.toLowerCase() === filtroGenero.toLowerCase();
-
-      const coincideTipo =
-        filtroTipo === "todos" ? true : p.tipo_comercial === filtroTipo;
-
-      const coincideDecants =
-        filtroDecants === "todos"
-          ? true
-          : filtroDecants === "con_decants"
-            ? tieneDecants(p)
-            : !tieneDecants(p);
-
-      const coincideFotos =
-        filtroFotos === "todos"
-          ? true
-          : filtroFotos === "pendientes"
-            ? esFotoPendiente(p)
-            : !esFotoPendiente(p);
-
-      return (
-        coincideTexto &&
-        coincideGenero &&
-        coincideTipo &&
-        coincideDecants &&
-        coincideFotos
-      );
-    });
-  }, [products, busqueda, filtroGenero, filtroTipo, filtroDecants, filtroFotos]);
+    return products.filter((p) =>
+      cumpleFiltrosProducto(p, {
+        busqueda,
+        filtroGenero,
+        filtroTipo,
+        filtroMarca,
+        filtroDecants,
+        filtroFotos,
+      }),
+    );
+  }, [products, busqueda, filtroGenero, filtroTipo, filtroMarca, filtroDecants, filtroFotos]);
 
   // Cálculo de páginas
   const totalPaginas = Math.max(
@@ -155,19 +255,10 @@ export default function ProductTable({
 
   return (
     <div className="products-admin">
-      <div className="admin-tools" style={{ gap: "14px", alignItems: "center", flexWrap: "wrap" }}>
-        <div
-          style={{
-            display: "flex",
-            gap: "8px",
-            alignItems: "center",
-            flex: 1,
-            flexWrap: "wrap",
-            minWidth: "300px",
-          }}
-        >
-          {/* 1. Buscador */}
-          <div className="catalog-search" style={{ position: "relative", minWidth: "220px", flex: "1 1 220px" }}>
+      <div className="admin-tools admin-tools--catalog">
+        {/* Fila 1: Buscador y acciones principales */}
+        <div className="admin-tools-top">
+          <div className="catalog-search" style={{ position: "relative" }}>
             <Icon name="search" />
             <input
               placeholder="Buscar por fragancia, casa o familia..."
@@ -176,7 +267,7 @@ export default function ProductTable({
                 setBusqueda(e.target.value);
                 setPaginaActual(1);
               }}
-              style={{ paddingRight: "25px" }}
+              style={{ paddingRight: "32px" }}
             />
             {busqueda && (
               <button
@@ -187,7 +278,7 @@ export default function ProductTable({
                 }}
                 style={{
                   position: "absolute",
-                  right: "6px",
+                  right: "8px",
                   top: "50%",
                   transform: "translateY(-50%)",
                   border: 0,
@@ -205,152 +296,107 @@ export default function ProductTable({
             )}
           </div>
 
-          {/* 2. Filtro Línea */}
-          <select
-            value={filtroTipo}
-            onChange={(e) => {
-              setFiltroTipo(e.target.value);
-              setPaginaActual(1);
-            }}
-            style={{
-              padding: "10px 12px",
-              fontSize: "12.5px",
-              border: filtroTipo !== "todos" ? "1px solid var(--gold)" : "1px solid #dcdad3",
-              background: filtroTipo !== "todos" ? "rgba(215, 173, 87, 0.08)" : "#fff",
-              cursor: "pointer",
-              borderRadius: "4px",
-              fontWeight: filtroTipo !== "todos" ? 600 : "normal",
-            }}
-            title="Filtrar por línea o gama comercial"
-          >
-            <option value="todos">Todas las líneas</option>
-            <option value="disenador">Diseñador</option>
-            <option value="arabe">Árabes</option>
-            <option value="nicho">Nichos</option>
-          </select>
+          <div className="admin-tools-actions">
+            {onOpenImportCsv && (
+              <button
+                type="button"
+                className="btn btn-outline"
+                style={{
+                  borderColor: "var(--gold)",
+                  color: "var(--ink)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "7px",
+                  background: "var(--white)",
+                }}
+                onClick={onOpenImportCsv}
+                title="Importar catálogo masivamente desde archivo Excel o CSV"
+              >
+                <Icon name="upload" size={15} />
+                <span>Importar Excel / CSV</span>
+              </button>
+            )}
+            <button type="button" className="btn btn-gold" onClick={onAddNew}>
+              <Icon name="plus" /> Nueva fragancia
+            </button>
+          </div>
+        </div>
 
-          {/* 3. Filtro Género */}
-          <select
-            value={filtroGenero}
-            onChange={(e) => {
-              setFiltroGenero(e.target.value);
-              setPaginaActual(1);
-            }}
-            style={{
-              padding: "10px 12px",
-              fontSize: "12.5px",
-              border: filtroGenero !== "todos" ? "1px solid var(--gold)" : "1px solid #dcdad3",
-              background: filtroGenero !== "todos" ? "rgba(215, 173, 87, 0.08)" : "#fff",
-              cursor: "pointer",
-              borderRadius: "4px",
-              fontWeight: filtroGenero !== "todos" ? 600 : "normal",
-            }}
-            title="Filtrar por género olfativo"
-          >
-            <option value="todos">Todos los géneros</option>
-            <option value="unisex">Unisex</option>
-            <option value="hombre">Hombre</option>
-            <option value="mujer">Mujer</option>
-          </select>
+        {/* Fila 2: Filtros editoriales uniformes */}
+        <div className="admin-filters-row">
+          <div className="admin-filter-item">
+            <FilterSelect
+              ariaLabel="Filtrar por línea o gama comercial"
+              value={filtroTipo}
+              options={LINEA_OPTIONS}
+              onChange={(val) => {
+                setFiltroTipo(val);
+                setPaginaActual(1);
+              }}
+            />
+          </div>
 
-          {/* 4. Filtro Decants */}
-          <select
-            value={filtroDecants}
-            onChange={(e) => {
-              setFiltroDecants(e.target.value);
-              setPaginaActual(1);
-            }}
-            style={{
-              padding: "10px 12px",
-              fontSize: "12.5px",
-              border: filtroDecants !== "todos" ? "1px solid var(--gold)" : "1px solid #dcdad3",
-              background: filtroDecants !== "todos" ? "rgba(215, 173, 87, 0.08)" : "#fff",
-              cursor: "pointer",
-              borderRadius: "4px",
-              fontWeight: filtroDecants !== "todos" ? 600 : "normal",
-            }}
-            title="Filtrar por disponibilidad de decants"
-          >
-            <option value="todos">Decants: Todos</option>
-            <option value="con_decants">✦ Con Decants {totalConDecants > 0 ? `(${totalConDecants})` : ""}</option>
-            <option value="sin_decants">Solo frascos sellados</option>
-          </select>
+          <div className="admin-filter-item">
+            <FilterSelect
+              ariaLabel="Filtrar por marca o casa"
+              value={filtroMarca}
+              options={brandOptions}
+              searchable
+              searchPlaceholder="Buscar marca..."
+              onChange={(val) => {
+                setFiltroMarca(val);
+                setPaginaActual(1);
+              }}
+            />
+          </div>
 
-          {/* 5. Filtro Fotografías (Foto Pendiente) */}
-          <select
-            value={filtroFotos}
-            onChange={(e) => {
-              setFiltroFotos(e.target.value);
-              setPaginaActual(1);
-            }}
-            style={{
-              padding: "10px 12px",
-              fontSize: "12.5px",
-              border: filtroFotos !== "todos" ? "1px solid var(--gold)" : "1px solid #dcdad3",
-              background: filtroFotos === "pendientes" ? "rgba(240, 212, 126, 0.2)" : filtroFotos !== "todos" ? "rgba(215, 173, 87, 0.08)" : "#fff",
-              color: filtroFotos === "pendientes" ? "var(--gold-deep)" : "inherit",
-              cursor: "pointer",
-              borderRadius: "4px",
-              fontWeight: filtroFotos !== "todos" ? 600 : "normal",
-            }}
-            title="Filtrar por estado de fotografías de producto"
-          >
-            <option value="todos">Fotos: Todas</option>
-            <option value="con_foto">Con fotografías oficiales</option>
-            <option value="pendientes">
-              Pendientes de foto {totalPendientesFoto > 0 ? `(${totalPendientesFoto})` : ""}
-            </option>
-          </select>
+          <div className="admin-filter-item">
+            <FilterSelect
+              ariaLabel="Filtrar por género olfativo"
+              value={filtroGenero}
+              options={GENERO_OPTIONS}
+              onChange={(val) => {
+                setFiltroGenero(val);
+                setPaginaActual(1);
+              }}
+            />
+          </div>
 
-          {/* Botón Restablecer si hay filtros activos */}
+          <div className="admin-filter-item">
+            <FilterSelect
+              ariaLabel="Filtrar por disponibilidad de decants"
+              value={filtroDecants}
+              options={decantsOptions}
+              onChange={(val) => {
+                setFiltroDecants(val);
+                setPaginaActual(1);
+              }}
+            />
+          </div>
+
+          <div className="admin-filter-item">
+            <FilterSelect
+              ariaLabel="Filtrar por estado de fotografías"
+              value={filtroFotos}
+              options={fotosOptions}
+              onChange={(val) => {
+                setFiltroFotos(val);
+                setPaginaActual(1);
+              }}
+            />
+          </div>
+
           {hayFiltrosActivos && (
             <button
               type="button"
+              className="admin-filter-reset"
               onClick={limpiarFiltros}
-              style={{
-                background: "none",
-                border: "1px dashed #c0bcaf",
-                padding: "8px 12px",
-                borderRadius: "4px",
-                fontSize: "12px",
-                color: "var(--muted)",
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-                transition: "all 0.15s ease",
-              }}
               title="Restablecer todos los filtros y búsqueda"
             >
               <Icon name="close" size={10} />
               <span>Limpiar filtros</span>
             </button>
           )}
-        </div>
-
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          {onOpenImportCsv && (
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{
-                borderColor: "var(--gold)",
-                color: "var(--ink)",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "7px",
-                background: "var(--white)",
-              }}
-              onClick={onOpenImportCsv}
-              title="Importar catálogo masivamente desde archivo Excel o CSV"
-            >
-              <Icon name="upload" size={15} />
-              <span>Importar Excel / CSV</span>
-            </button>
-          )}
-          <button type="button" className="btn btn-gold" onClick={onAddNew}>
-            <Icon name="plus" /> Nueva fragancia
-          </button>
         </div>
       </div>
 
