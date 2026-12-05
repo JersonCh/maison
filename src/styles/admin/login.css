@@ -1,0 +1,72 @@
+/* =============================================================================
+   MAISON DES PARFUMS - PANEL DE CONTROL ADMINISTRATIVO
+   Estilos de alta legibilidad, jerarquía editorial y diseño ergonómico
+   ============================================================================= */
+
+/* 1. LOGIN ADMINISTRATIVO */
+.admin-login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  background: var(--ink);
+}
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle, #282419 0%, #0d0f0c 60%);
+  padding: 40px;
+}
+.login-brand img {
+  width: min(430px, 75%);
+}
+.login-brand p {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  margin-top: 18px;
+}
+.admin-login form {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  justify-content: center;
+  padding: 12%;
+  box-shadow: var(--shadow);
+  background: var(--white);
+}
+.admin-login form > span {
+  color: var(--gold-deep);
+  font-size: 11.5px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.admin-login h1 {
+  margin: 12px 0 6px;
+  font-family: var(--serif);
+  font-size: 48px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.admin-login form > p {
+  margin: 0 0 35px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.admin-login form > small {
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.admin-login form > button:last-child {
+  border: 0;
+  background: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+

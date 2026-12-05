@@ -1,0 +1,157 @@
+/* 2. ESTRUCTURA GENERAL DEL PANEL */
+.admin-shell {
+  min-height: 100vh;
+  display: flex;
+  background: #f4f3ef;
+}
+.admin-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 260px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 20px;
+  background: var(--ink);
+  color: var(--white);
+  z-index: 50;
+  overflow-y: auto;
+  border-right: 1px solid rgba(215, 173, 87, 0.15);
+}
+.admin-sidebar > img {
+  width: auto;
+  max-width: 135px;
+  height: 88px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.admin-sidebar > span {
+  margin: 6px auto 35px;
+  color: var(--gold);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.admin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.admin-sidebar nav button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  padding: 13px 16px;
+  border-radius: 4px;
+  background: none;
+  color: #bbb;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.admin-sidebar nav button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+}
+.admin-sidebar nav button i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #555;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+.admin-sidebar nav button.active {
+  background: #23251e;
+  color: var(--gold-light);
+  font-weight: 600;
+}
+.admin-sidebar nav button.active i {
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(215, 173, 87, 0.6);
+}
+.exit-admin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  border: 0;
+  padding: 16px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #999;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.exit-admin:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gold);
+}
+
+.admin-content {
+  margin-left: 260px;
+  width: calc(100% - 260px);
+  min-width: 0;
+  padding: 0 45px 60px;
+  max-width: 1650px;
+}
+.admin-content > header {
+  height: 105px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #dddcd7;
+}
+.admin-content header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.admin-content header h1 {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.admin-user > span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.admin-user p {
+  color: var(--ink) !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 0;
+  text-transform: none !important;
+}
+.admin-user small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+

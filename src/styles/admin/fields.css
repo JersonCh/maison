@@ -1,0 +1,41 @@
+/* Campos genéricos de formularios admin */
+.admin-login label,
+.settings-card label,
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.admin-login input,
+.settings-card input,
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  outline: none;
+  padding: 12px 14px;
+  background: var(--ivory);
+  font-size: 13.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  resize: vertical;
+  border-radius: 4px;
+  color: var(--ink);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.admin-login input:focus,
+.settings-card input:focus,
+.form-grid input:focus,
+.form-grid select:focus,
+.form-grid textarea:focus {
+  border-color: var(--gold);
+  background: #fff;
+}
+

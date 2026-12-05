@@ -1,0 +1,111 @@
+/* 10. MEDIA QUERIES RESPONSIVAS */
+@media (max-width: 1150px) {
+  .admin-sidebar {
+    width: 210px;
+  }
+  .admin-content {
+    margin-left: 210px;
+    width: calc(100% - 210px);
+    padding: 0 25px 50px;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 780px) {
+  .admin-login {
+    grid-template-columns: 1fr;
+  }
+  .login-brand {
+    display: none;
+  }
+  .admin-shell {
+    display: block;
+  }
+  .admin-sidebar {
+    position: relative;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    padding: 10px 18px;
+    z-index: auto;
+  }
+  .admin-sidebar > img {
+    width: 70px;
+    height: 50px;
+    margin: 0 16px 0 0;
+  }
+  .admin-sidebar > span {
+    display: none;
+  }
+  .admin-sidebar nav {
+    flex-direction: row;
+  }
+  .admin-sidebar nav button {
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .exit-admin {
+    margin: 0 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .admin-content {
+    margin-left: 0;
+    width: 100%;
+    padding: 0 20px 40px;
+  }
+  .admin-panels {
+    grid-template-columns: 1fr;
+  }
+  .admin-placeholder > div:last-child {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .stat-card {
+    padding: 20px;
+  }
+  .admin-content > header {
+    height: 85px;
+  }
+  .admin-user p {
+    display: none;
+  }
+  .admin-tools {
+    align-items: stretch;
+    gap: 12px;
+    flex-direction: column;
+  }
+  .admin-tools--catalog {
+    display: grid;
+    gap: 0;
+  }
+  .admin-tools .catalog-search {
+    width: 100%;
+  }
+  .admin-tools-top .catalog-search,
+  .admin-filter-item {
+    max-width: none;
+    width: 100%;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid .full-field {
+    grid-column: auto;
+  }
+}
+
