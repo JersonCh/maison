@@ -8,9 +8,117 @@ interface Props {
   onMostrarToast: (mensaje: string) => void;
 }
 
-export default function BannersManagementPage({ onMostrarToast }: Props) {
+type FiltroEstadoBanner = "todas" | "activas" | "pausadas";
+
+function BannerMetricsBar({
+  totalBanners,
+  bannersActivos,
+  bannersInactivos,
+  filtroEstado,
+  onSelectFiltro,
+}: Readonly<{
+  totalBanners: number;
+  bannersActivos: number;
+  bannersInactivos: number;
+  filtroEstado: FiltroEstadoBanner;
+  onSelectFiltro: (filtro: FiltroEstadoBanner) => void;
+}>) {
+  const cards: {
+    id: FiltroEstadoBanner;
+    label: string;
+    count: number;
+    hint: string;
+    accentColor: string;
+  }[] = [
+    {
+      id: "todas",
+      label: "Total de diapositivas",
+      count: totalBanners,
+      hint: "En catálogo de banners",
+      accentColor: "var(--ink)",
+    },
+    {
+      id: "activas",
+      label: "En rotación (Portada)",
+      count: bannersActivos,
+      hint: "Visibles para el cliente",
+      accentColor: "#166534",
+    },
+    {
+      id: "pausadas",
+      label: "En reserva (Pausadas)",
+      count: bannersInactivos,
+      hint: "Campañas estacionales",
+      accentColor: "var(--gold-deep)",
+    },
+  ];
+
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+        gap: "16px",
+        marginBottom: "28px",
+      }}
+    >
+      {cards.map((card) => {
+        const isActive = filtroEstado === card.id;
+        return (
+          <button
+            key={card.id}
+            type="button"
+            onClick={() => onSelectFiltro(card.id)}
+            style={{
+              background: isActive ? "var(--ivory)" : "var(--white)",
+              border: isActive
+                ? "1px solid var(--gold-deep)"
+                : "1px solid var(--line)",
+              borderRadius: "4px",
+              padding: "18px 20px",
+              textAlign: "left",
+              cursor: "pointer",
+              transition:
+                "border-color 0.18s ease, background-color 0.18s ease",
+            }}
+          >
+            <small
+              style={{
+                color: card.accentColor,
+                textTransform: "uppercase",
+                fontSize: "10.5px",
+                letterSpacing: "0.1em",
+                fontWeight: isActive ? 700 : 500,
+              }}
+            >
+              {card.label}
+            </small>
+            <div
+              style={{
+                fontFamily: "var(--serif)",
+                fontSize: "28px",
+                color: card.accentColor,
+                marginTop: "4px",
+              }}
+            >
+              {card.count}
+            </div>
+            <small style={{ color: "var(--muted)", fontSize: "11.5px" }}>
+              {card.hint}
+            </small>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function BannersManagementPage({
+  onMostrarToast,
+}: Readonly<Props>) {
   const [banners, setBanners] = useState<BannerAdminItem[]>([]);
   const [cargando, setCargando] = useState(true);
+  const [filtroEstado, setFiltroEstado] = useState<FiltroEstadoBanner>("todas");
 
   // Modal de edición / creación
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -64,6 +172,12 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
   const totalBanners = banners.length;
   const bannersActivos = useMemo(() => banners.filter((b) => b.activo).length, [banners]);
   const bannersInactivos = totalBanners - bannersActivos;
+
+  const bannersFiltrados = useMemo(() => {
+    if (filtroEstado === "activas") return banners.filter((b) => b.activo);
+    if (filtroEstado === "pausadas") return banners.filter((b) => !b.activo);
+    return banners;
+  }, [banners, filtroEstado]);
 
   // Abrir modal para crear
   const handleAbrirCrear = () => {
@@ -301,57 +415,11 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
 
   return (
     <div className="admin-banners-view" style={{ animation: "fadeIn 0.2s ease-out" }}>
-      {/* 1. ENCABEZADO EDITORIAL DE SECCIÓN */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          flexWrap: "wrap",
-          gap: "20px",
-          marginBottom: "28px",
-          paddingBottom: "22px",
-          borderBottom: "1px solid var(--line)",
-        }}
-      >
-        <div>
-          <small
-            style={{
-              color: "var(--gold-deep)",
-              letterSpacing: "0.15em",
-              textTransform: "uppercase",
-              fontSize: "11px",
-              fontWeight: 600,
-              display: "block",
-              marginBottom: "4px",
-            }}
-          >
-            Visual Merchandising · Portada
-          </small>
-          <h2
-            style={{
-              margin: 0,
-              fontFamily: "var(--serif)",
-              fontSize: "30px",
-              color: "var(--ink)",
-              fontWeight: 400,
-            }}
-          >
-            Banners y Carrusel Hero
-          </h2>
-          <p
-            style={{
-              margin: "6px 0 0 0",
-              color: "var(--muted)",
-              fontSize: "13.5px",
-              maxWidth: "680px",
-              lineHeight: "1.5",
-            }}
-          >
-            Controla las diapositivas de apertura de la tienda: fotografías de autor,
-            epígrafes editoriales, frases de impacto y enlaces de campaña en la página de inicio.
-          </p>
-        </div>
+      {/* 1. BARRA SUPERIOR DE ACCIONES */}
+      <div className="brands-top-bar">
+        <p className="brands-top-desc">
+          Controla las diapositivas de apertura de la portada, su orden de rotación y las campañas en reserva.
+        </p>
 
         <button
           type="button"
@@ -371,66 +439,14 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
         </button>
       </div>
 
-      {/* 2. TARJETAS DE MÉTRICAS */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-          gap: "16px",
-          marginBottom: "30px",
-        }}
-      >
-        <div
-          style={{
-            background: "var(--white)",
-            border: "1px solid var(--line)",
-            borderRadius: "4px",
-            padding: "18px 20px",
-          }}
-        >
-          <small style={{ color: "var(--muted)", textTransform: "uppercase", fontSize: "10.5px", letterSpacing: "0.1em" }}>
-            Total de diapositivas
-          </small>
-          <div style={{ fontFamily: "var(--serif)", fontSize: "28px", color: "var(--ink)", marginTop: "4px" }}>
-            {totalBanners}
-          </div>
-          <small style={{ color: "var(--muted)", fontSize: "11.5px" }}>En catálogo de banners</small>
-        </div>
-
-        <div
-          style={{
-            background: "var(--white)",
-            border: "1px solid var(--line)",
-            borderRadius: "4px",
-            padding: "18px 20px",
-          }}
-        >
-          <small style={{ color: "#166534", textTransform: "uppercase", fontSize: "10.5px", letterSpacing: "0.1em" }}>
-            En rotación (Portada)
-          </small>
-          <div style={{ fontFamily: "var(--serif)", fontSize: "28px", color: "#166534", marginTop: "4px" }}>
-            {bannersActivos}
-          </div>
-          <small style={{ color: "var(--muted)", fontSize: "11.5px" }}>Visibles para el cliente</small>
-        </div>
-
-        <div
-          style={{
-            background: "var(--white)",
-            border: "1px solid var(--line)",
-            borderRadius: "4px",
-            padding: "18px 20px",
-          }}
-        >
-          <small style={{ color: "var(--gold-deep)", textTransform: "uppercase", fontSize: "10.5px", letterSpacing: "0.1em" }}>
-            En reserva (Pausadas)
-          </small>
-          <div style={{ fontFamily: "var(--serif)", fontSize: "28px", color: "var(--gold-deep)", marginTop: "4px" }}>
-            {bannersInactivos}
-          </div>
-          <small style={{ color: "var(--muted)", fontSize: "11.5px" }}>Campañas estacionales</small>
-        </div>
-      </div>
+      {/* 2. TARJETAS DE MÉTRICAS (ACTÚAN COMO FILTRO) */}
+      <BannerMetricsBar
+        totalBanners={totalBanners}
+        bannersActivos={bannersActivos}
+        bannersInactivos={bannersInactivos}
+        filtroEstado={filtroEstado}
+        onSelectFiltro={setFiltroEstado}
+      />
 
       {/* 3. LISTADO EDITORIAL DE DIAPOSITIVAS */}
       {cargando ? (
@@ -458,7 +474,7 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
             Cargando la narrativa visual de portada...
           </p>
         </div>
-      ) : banners.length === 0 ? (
+      ) : bannersFiltrados.length === 0 ? (
         <div
           style={{
             padding: "60px 24px",
@@ -469,20 +485,35 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
           }}
         >
           <h3 style={{ fontFamily: "var(--serif)", fontSize: "22px", color: "var(--ink)", margin: "0 0 8px 0" }}>
-            Sin diapositivas registradas
+            {banners.length === 0
+              ? "Sin diapositivas registradas"
+              : "No hay diapositivas en este estado"}
           </h3>
           <p style={{ color: "var(--muted)", fontSize: "13.5px", maxWidth: "460px", margin: "0 auto 20px", lineHeight: "1.5" }}>
-            Comienza añadiendo la primera diapositiva de apertura con fotografía de alta fidelidad, título y llamada a la acción.
+            {banners.length === 0
+              ? "Comienza añadiendo la primera diapositiva de apertura con fotografía de alta fidelidad, título y llamada a la acción."
+              : "Prueba seleccionando otra tarjeta superior o viendo todas las diapositivas."}
           </p>
-          <button type="button" className="btn btn-gold" onClick={handleAbrirCrear}>
-            Crear primera diapositiva
-          </button>
+          {banners.length === 0 ? (
+            <button type="button" className="btn btn-gold" onClick={handleAbrirCrear}>
+              Crear primera diapositiva
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setFiltroEstado("todas")}
+            >
+              Ver todas ({totalBanners})
+            </button>
+          )}
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          {banners.map((b, index) => {
-            const esPrimera = index === 0;
-            const esUltima = index === banners.length - 1;
+          {bannersFiltrados.map((b) => {
+            const realIndex = banners.findIndex((item) => item.id === b.id);
+            const esPrimera = realIndex <= 0;
+            const esUltima = realIndex >= banners.length - 1;
 
             return (
               <div
@@ -498,11 +529,11 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
                   gap: "24px",
                   alignItems: "center",
                   padding: "20px",
-                  opacity: b.activo ? 1 : 0.65,
+                  opacity: b.activo ? 1 : 0.72,
                   transition: "opacity 0.2s ease, box-shadow 0.2s ease",
                 }}
               >
-                {/* A. Miniatura Editorial Tipo Lookbook */}
+                {/* A. Miniatura limpia de portada */}
                 <div
                   style={{
                     position: "relative",
@@ -520,16 +551,15 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
                       width: "100%",
                       height: "100%",
                       objectFit: "cover",
-                      filter: "brightness(0.9)",
                     }}
                   />
 
-                  {/* Sombra editorial degradada que replica la tienda */}
                   <div
                     style={{
                       position: "absolute",
                       inset: 0,
-                      background: "linear-gradient(to right, rgba(5,6,5,0.78) 0%, rgba(5,6,5,0.3) 65%, transparent 100%)",
+                      background:
+                        "linear-gradient(135deg, rgba(5,6,5,0.45) 0%, transparent 45%)",
                     }}
                   />
 
@@ -550,49 +580,7 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
                       border: "1px solid rgba(212, 175, 55, 0.3)",
                     }}
                   >
-                    POSICIÓN {String(index + 1).padStart(2, "0")}
-                  </div>
-
-                  {/* Textos simulados sobre la miniatura */}
-                  <div
-                    style={{
-                      position: "absolute",
-                      bottom: "12px",
-                      left: "12px",
-                      right: "12px",
-                      pointerEvents: "none",
-                    }}
-                  >
-                    {b.subtitulo && (
-                      <span
-                        style={{
-                          display: "block",
-                          color: "var(--gold)",
-                          fontSize: "8.5px",
-                          letterSpacing: "0.15em",
-                          textTransform: "uppercase",
-                          fontWeight: 600,
-                          marginBottom: "2px",
-                        }}
-                      >
-                        {b.subtitulo}
-                      </span>
-                    )}
-                    <strong
-                      style={{
-                        display: "block",
-                        color: "#ffffff",
-                        fontFamily: "var(--serif)",
-                        fontSize: "12px",
-                        fontWeight: 400,
-                        lineHeight: "1.2",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}
-                    >
-                      {b.titulo}
-                    </strong>
+                    POSICIÓN {String(realIndex + 1).padStart(2, "0")}
                   </div>
                 </div>
 
@@ -732,7 +720,7 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
                       display: "flex",
                       alignItems: "center",
                       gap: "6px",
-                      transition: "all 0.15s ease",
+                      transition: "border-color 0.15s ease, color 0.15s ease",
                     }}
                     title={b.activo ? "Pausar de la portada" : "Activar en la portada"}
                   >
@@ -744,7 +732,7 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
                   <div style={{ display: "flex", gap: "6px" }}>
                     <button
                       type="button"
-                      onClick={() => handleMoverOrden(index, "arriba")}
+                      onClick={() => handleMoverOrden(realIndex, "arriba")}
                       disabled={esPrimera}
                       style={{
                         background: "var(--ivory)",
@@ -763,7 +751,7 @@ export default function BannersManagementPage({ onMostrarToast }: Props) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleMoverOrden(index, "abajo")}
+                      onClick={() => handleMoverOrden(realIndex, "abajo")}
                       disabled={esUltima}
                       style={{
                         background: "var(--ivory)",

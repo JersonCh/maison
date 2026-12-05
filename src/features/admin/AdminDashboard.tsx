@@ -6,6 +6,7 @@ import type {
   FamiliaOlfativaItem,
 } from "@/types/database";
 import type { CosmeticAdminItem } from "@/types/cosmetic";
+import type { AdminUserProfile } from "@/lib/adminAuth";
 import Icon from "@/components/ui/Icon";
 import { obtenerPrecioMinimoFrasco } from "@/lib/frascos";
 import ProductTable from "./ProductTable";
@@ -20,9 +21,15 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 
 interface Props {
   initialProducts?: any[];
+  adminUser?: AdminUserProfile;
 }
 
-export default function AdminDashboard({ }: Props) {
+export default function AdminDashboard({ adminUser }: Readonly<Props>) {
+  const perfilUsuario: AdminUserProfile = adminUser ?? {
+    initials: "AD",
+    name: "Administrador",
+    subtitle: "Maison des Parfums",
+  };
   const [logged, setLogged] = useState(true);
   const [section, setSection] = useState("dashboard");
   const [cargando, setCargando] = useState(false);
@@ -391,9 +398,10 @@ export default function AdminDashboard({ }: Props) {
               <h1>{menu.find((item) => item[0] === section)?.[1]}</h1>
             </div>
             <div className="admin-user">
-              <span>AD</span>
+              <span>{perfilUsuario.initials}</span>
               <p>
-                Administrador<small>Maison des Parfums</small>
+                {perfilUsuario.name}
+                <small>{perfilUsuario.subtitle}</small>
               </p>
             </div>
           </header>
