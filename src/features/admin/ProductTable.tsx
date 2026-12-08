@@ -17,7 +17,7 @@ interface Props {
 
 const ITEMS_PER_PAGE = 8;
 
-export const esFotoPendiente = (p: ProductoAdminItem) => {
+const esFotoPendiente = (p: ProductoAdminItem) => {
   return (
     p.imagenes.length === 0 ||
     (p.imagenes.length === 1 &&
@@ -27,7 +27,7 @@ export const esFotoPendiente = (p: ProductoAdminItem) => {
   );
 };
 
-export const tieneDecants = (p: ProductoAdminItem) => {
+const tieneDecants = (p: ProductoAdminItem) => {
   return Boolean(
     p.tiene_decants ||
     p.precio_decant_3ml ||
