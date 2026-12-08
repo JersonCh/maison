@@ -9,6 +9,35 @@ interface Props {
 }
 
 type FiltroEstadoBanner = "todas" | "activas" | "pausadas";
+type UbicacionBanner = "hero_home" | "promo_mitad";
+
+function BannerLocationTabs({
+  ubicacion,
+  onChange,
+}: Readonly<{
+  ubicacion: UbicacionBanner;
+  onChange: (u: UbicacionBanner) => void;
+}>) {
+  const tabs: { id: UbicacionBanner; label: string }[] = [
+    { id: "hero_home", label: "Carrusel Hero (Portada)" },
+    { id: "promo_mitad", label: "Banner Intermedio" },
+  ];
+
+  return (
+    <div className="brands-tabs" style={{ marginBottom: "20px" }}>
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          className={`brands-tab-btn${ubicacion === tab.id ? " is-active" : ""}`}
+          onClick={() => onChange(tab.id)}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function BannerMetricsBar({
   totalBanners,
@@ -118,6 +147,7 @@ export default function BannersManagementPage({
 }: Readonly<Props>) {
   const [banners, setBanners] = useState<BannerAdminItem[]>([]);
   const [cargando, setCargando] = useState(true);
+  const [ubicacion, setUbicacion] = useState<UbicacionBanner>("hero_home");
   const [filtroEstado, setFiltroEstado] = useState<FiltroEstadoBanner>("todas");
 
   // Modal de edición / creación
@@ -147,10 +177,10 @@ export default function BannersManagementPage({
   const [eliminando, setEliminando] = useState(false);
 
   // Cargar banners desde la API
-  const cargarBanners = async () => {
+  const cargarBanners = async (targetUbicacion: UbicacionBanner = ubicacion) => {
     try {
       setCargando(true);
-      const resp = await fetch("/api/admin/banners?ubicacion=hero_home");
+      const resp = await fetch(`/api/admin/banners?ubicacion=${targetUbicacion}`);
       if (resp.ok) {
         const data = await resp.json();
         setBanners(data.banners || []);
@@ -165,8 +195,9 @@ export default function BannersManagementPage({
   };
 
   useEffect(() => {
-    void cargarBanners();
-  }, []);
+    setFiltroEstado("todas");
+    void cargarBanners(ubicacion);
+  }, [ubicacion]);
 
   // Métricas
   const totalBanners = banners.length;
@@ -183,10 +214,17 @@ export default function BannersManagementPage({
   const handleAbrirCrear = () => {
     setBannerEnEdicion(null);
     setTitulo("");
-    setSubtitulo("Casas de autor y alta perfumería europea");
-    setDescripcion("Descubre aromas que trascienden el tiempo y convierten tu esencia en una firma inolvidable.");
-    setTextoBoton("Explorar catálogo");
-    setEnlaceUrl("/perfumes");
+    if (ubicacion === "promo_mitad") {
+      setSubtitulo("El arte de elegir bien");
+      setDescripcion("");
+      setTextoBoton("Hablar con un asesor");
+      setEnlaceUrl("/contacto");
+    } else {
+      setSubtitulo("Casas de autor y alta perfumería europea");
+      setDescripcion("Descubre aromas que trascienden el tiempo y convierten tu esencia en una firma inolvidable.");
+      setTextoBoton("Explorar catálogo");
+      setEnlaceUrl("/perfumes");
+    }
     setImagenDesktop("");
     setImagenMobile("");
     setActivo(true);
@@ -283,7 +321,7 @@ export default function BannersManagementPage({
 
       const payload = {
         id: bannerEnEdicion?.id,
-        ubicacion: "hero_home",
+        ubicacion,
         titulo: titulo.trim(),
         subtitulo: subtitulo.trim() || null,
         descripcion: descripcion.trim() || null,
@@ -312,7 +350,7 @@ export default function BannersManagementPage({
           : "✓ Nueva diapositiva añadida al carrusel."
       );
       setModalAbierto(false);
-      await cargarBanners();
+      await cargarBanners(ubicacion);
     } catch (err: any) {
       setErrorModal(err.message || "Error de conexión con el servidor.");
     } finally {
@@ -418,7 +456,7 @@ export default function BannersManagementPage({
       {/* 1. BARRA SUPERIOR DE ACCIONES */}
       <div className="brands-top-bar">
         <p className="brands-top-desc">
-          Controla las diapositivas de apertura de la portada, su orden de rotación y las campañas en reserva.
+          Controla las diapositivas del carrusel principal y el banner promocional intermedio de la portada.
         </p>
 
         <button
@@ -438,6 +476,9 @@ export default function BannersManagementPage({
           Nueva Diapositiva
         </button>
       </div>
+
+      {/* 1B. SELECTOR DE UBICACIÓN */}
+      <BannerLocationTabs ubicacion={ubicacion} onChange={setUbicacion} />
 
       {/* 2. TARJETAS DE MÉTRICAS (ACTÚAN COMO FILTRO) */}
       <BannerMetricsBar

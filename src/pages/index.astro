@@ -8,81 +8,21 @@ import HeroCrossfadeCarousel from "@/components/home/HeroCrossfadeCarousel";
 import CommercialCategoriesCarousel from "@/components/home/CommercialCategoriesCarousel";
 import { categoryImages } from "@/data/products";
 import { obtenerProductosTienda, obtenerBannersPorUbicacion } from "@/lib/db";
-import type { BannerSlide } from "@/types/database";
 import type { Gender } from "@/types/product";
 
 export const prerender = false;
 
 const db = Astro.locals.runtime?.env?.DB;
-const allProducts = await obtenerProductosTienda(db);
+const [allProducts, bannersDb, promoBannersDb] = await Promise.all([
+  obtenerProductosTienda(db),
+  db ? obtenerBannersPorUbicacion(db, "hero_home") : Promise.resolve([]),
+  db ? obtenerBannersPorUbicacion(db, "promo_mitad") : Promise.resolve([]),
+]);
 
-// Banners dinámicos de la base de datos con respaldo luxury por defecto
-const bannersDb = db ? await obtenerBannersPorUbicacion(db, "hero_home") : [];
-const defaultHeroSlides: BannerSlide[] = [
-  {
-    id: 1,
-    ubicacion: "hero_home",
-    titulo: "Encuentra una fragancia que hable por ti",
-    subtitulo: "Fragancias originales · Selección exclusiva",
-    descripcion:
-      "Descubre aromas que trascienden el tiempo y convierten tu esencia en una firma inolvidable.",
-    texto_boton: "Explorar perfumes",
-    enlace_url: "/perfumes",
-    imagen_desktop:
-      "https://images.unsplash.com/photo-1594036436267-2750a8ab2ae2?auto=format&fit=crop&w=1800&q=90",
-    imagen_mobile:
-      "https://images.unsplash.com/photo-1594036436267-2750a8ab2ae2?auto=format&fit=crop&w=900&q=85",
-    orden: 0,
-  },
-  {
-    id: 2,
-    ubicacion: "hero_home",
-    titulo: "El arte de la distinción olfativa",
-    subtitulo: "Casas de autor y alta perfumería europea",
-    descripcion:
-      "Descubre aromas que trascienden el tiempo y convierten tu esencia en una firma inolvidable.",
-    texto_boton: "Ver Novedades",
-    enlace_url: "/perfumes",
-    imagen_desktop:
-      "https://images.unsplash.com/photo-1622618991746-fe6004db3a47?auto=format&fit=crop&w=1800&q=90",
-    imagen_mobile:
-      "https://images.unsplash.com/photo-1622618991746-fe6004db3a47?auto=format&fit=crop&w=900&q=85",
-    orden: 1,
-  },
-  {
-    id: 3,
-    ubicacion: "hero_home",
-    titulo: "Asesoría cercana y personalizada",
-    subtitulo: "Descubre notas creadas a la medida de tu estilo",
-    descripcion:
-      "Atención boutique guiada por expertos para elegir tu firma olfativa ideal.",
-    texto_boton: "Hablar con un asesor",
-    enlace_url: "/contacto",
-    imagen_desktop:
-      "https://images.unsplash.com/photo-1705936118918-870095881e61?auto=format&fit=crop&w=1800&q=90",
-    imagen_mobile:
-      "https://images.unsplash.com/photo-1705936118918-870095881e61?auto=format&fit=crop&w=900&q=85",
-    orden: 2,
-  },
-  {
-    id: 4,
-    ubicacion: "hero_home",
-    titulo: "Alta cosmética y cuidado de lujo",
-    subtitulo: "Cosmética selectiva · Selección exclusiva",
-    descripcion:
-      "Descubre nuestra selección de cosmética selectiva y cuidado personal de las casas más prestigiosas.",
-    texto_boton: "Explorar cosméticos",
-    enlace_url: "/cosmeticos",
-    imagen_desktop:
-      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1800&q=90",
-    imagen_mobile:
-      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=85",
-    orden: 3,
-  },
-];
-
-const heroSlides =
-  bannersDb && bannersDb.length > 0 ? bannersDb : defaultHeroSlides;
+const heroSlides = bannersDb ?? [];
+const promoBanner = promoBannersDb?.[0] ?? null;
+const promoEyebrow = promoBanner?.descripcion ? promoBanner.subtitulo : null;
+const promoBody = promoBanner?.descripcion || promoBanner?.subtitulo || null;
 
 // Selección Híbrida Inteligente para la portada:
 // 1. Productos ordenados por último ingreso (más recientes primero)
@@ -206,7 +146,9 @@ const websiteSchema = {
   />
   <main>
     <!-- Carrusel Hero Editorial (Opción A: Luxury Crossfade) -->
-    <HeroCrossfadeCarousel client:load slides={heroSlides} />
+    {heroSlides.length > 0 && (
+      <HeroCrossfadeCarousel client:load slides={heroSlides} />
+    )}
 
     <!-- Barra de Pilares de Servicio y Confianza -->
     <section
@@ -340,30 +282,27 @@ const websiteSchema = {
     </section>
 
     <!-- Promo Banner Section -->
-    <section class="promo">
-      <div class="promo-copy">
-        <p>El arte de elegir bien</p>
-        <h2>
-          Tu aroma habla
-          <br />
-          antes que tú
-        </h2>
-        <span>
-          Recibe asesoría personalizada y encuentra esa fragancia que realmente
-          se siente tuya.
-        </span>
-        <Button href="/contacto" variant="outline">
-          Hablar con un asesor <Icon name="arrow" />
-        </Button>
-      </div>
-      <div class="promo-image">
-        <img
-          src="/assets/brand/perfumes.webp"
-          alt="Selección de perfumería nicho"
-          loading="lazy"
-        />
-      </div>
-    </section>
+    {promoBanner && (
+      <section class="promo">
+        <div class="promo-copy">
+          {promoEyebrow && <p>{promoEyebrow}</p>}
+          <h2>{promoBanner.titulo}</h2>
+          {promoBody && <span>{promoBody}</span>}
+          {promoBanner.texto_boton && (
+            <Button href={promoBanner.enlace_url || "/contacto"} variant="outline">
+              {promoBanner.texto_boton} <Icon name="arrow" />
+            </Button>
+          )}
+        </div>
+        <div class="promo-image">
+          <img
+            src={promoBanner.imagen_desktop}
+            alt={promoBanner.titulo}
+            loading="lazy"
+          />
+        </div>
+      </section>
+    )}
 
     <!-- New Arrivals Section -->
     <section class="products-section new-section">
