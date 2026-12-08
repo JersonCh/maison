@@ -12,5 +12,11 @@
 @import "./product-page.css";
 @import "./responsive.css";
 @import "./csv-modal.css";
-@import "./commercial-settings.css";
-@import "./brands.css";
+@import "./settings-layout.css";
+@import "./settings-fields.css";
+@import "./settings-preview.css";
+@import "./settings-social.css";
+@import "./settings-actions.css";
+@import "./brands-page.css";
+@import "./brands-card.css";
+@import "./brands-modal.css";

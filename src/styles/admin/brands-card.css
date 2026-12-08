@@ -1,0 +1,207 @@
+/* 5. TARJETA INDIVIDUAL DE CASA DE PERFUMERÍA */
+.brand-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.brand-card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+.brand-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.brand-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-card-monogram {
+  width: 38px;
+  height: 38px;
+  border-radius: 4px;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-deep);
+  flex-shrink: 0;
+}
+
+.brand-card-name {
+  font-family: var(--serif);
+  font-size: 17px;
+  color: var(--ink);
+  font-weight: 600;
+  display: block;
+  line-height: 1.2;
+}
+
+.brand-card-slug {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.brand-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 2px;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.brand-badge--disenador {
+  background: rgba(240, 212, 126, 0.18);
+  border: 1px solid rgba(150, 108, 40, 0.3);
+  color: var(--gold-deep);
+}
+
+.brand-badge--arabe {
+  background: #edf3ee;
+  border: 1px solid #c6d8c9;
+  color: #1e3f25;
+}
+
+.brand-badge--nicho {
+  background: #f3ecfb;
+  border: 1px solid #dec9f7;
+  color: #581c87;
+}
+
+.brand-badge--cosmeticos {
+  background: #f8edf1;
+  border: 1px solid #e6c5d0;
+  color: #74243d;
+}
+
+.brand-card-origin {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin: 0 0 12px 0;
+}
+
+.brand-card-count {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.brand-card-count.has-products {
+  color: var(--ink);
+}
+
+.brand-card-count-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9ca3af;
+  flex-shrink: 0;
+}
+
+.brand-card-count.has-products .brand-card-count-dot {
+  background: var(--gold-deep);
+}
+
+.brand-card-footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+}
+
+.brand-status-btn {
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.brand-status-btn.is-active {
+  color: #2f4f35;
+}
+
+.brand-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+.brand-status-btn.is-active .brand-status-dot {
+  background: #10b981;
+}
+
+.brand-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-action-edit {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  color: var(--charcoal);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.brand-action-edit:hover {
+  border-color: var(--gold);
+  color: var(--gold-deep);
+}
+
+.brand-action-delete {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 6px 9px;
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.brand-action-delete:hover {
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
