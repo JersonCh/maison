@@ -133,6 +133,33 @@
   background: var(--white);
 }
 
+.admin-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.admin-search-clear:hover {
+  color: var(--ink);
+}
+
+.admin-btn-import {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-color: var(--gold);
+  color: var(--ink);
+  background: var(--white);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .admin-filter-reset {
     transition: none;

@@ -3,7 +3,8 @@ import type { ProductoAdminItem } from "@/types/database";
 import { TAMANOS_FRASCO_ESTANDAR } from "@/lib/frascos";
 import Icon from "@/components/ui/Icon";
 import AdminPagination from "@/components/admin/AdminPagination";
-import FilterSelect, { type FilterSelectOption } from "@/components/ui/FilterSelect";
+import AdminToolbar, { type AdminToolbarFilter } from "@/components/admin/AdminToolbar";
+import type { FilterSelectOption } from "@/components/ui/FilterSelect";
 
 interface Props {
   products: ProductoAdminItem[];
@@ -253,62 +254,82 @@ export default function ProductTable({
     }
   };
 
+  const toolbarFilters = useMemo<AdminToolbarFilter[]>(
+    () => [
+      {
+        id: "linea",
+        ariaLabel: "Filtrar por línea o gama comercial",
+        value: filtroTipo,
+        options: LINEA_OPTIONS,
+        onChange: (val) => {
+          setFiltroTipo(val);
+          setPaginaActual(1);
+        },
+      },
+      {
+        id: "marca",
+        ariaLabel: "Filtrar por marca o casa",
+        value: filtroMarca,
+        options: brandOptions,
+        searchable: true,
+        searchPlaceholder: "Buscar marca...",
+        onChange: (val) => {
+          setFiltroMarca(val);
+          setPaginaActual(1);
+        },
+      },
+      {
+        id: "genero",
+        ariaLabel: "Filtrar por género olfativo",
+        value: filtroGenero,
+        options: GENERO_OPTIONS,
+        onChange: (val) => {
+          setFiltroGenero(val);
+          setPaginaActual(1);
+        },
+      },
+      {
+        id: "decants",
+        ariaLabel: "Filtrar por disponibilidad de decants",
+        value: filtroDecants,
+        options: decantsOptions,
+        onChange: (val) => {
+          setFiltroDecants(val);
+          setPaginaActual(1);
+        },
+      },
+      {
+        id: "fotos",
+        ariaLabel: "Filtrar por estado de fotografías",
+        value: filtroFotos,
+        options: fotosOptions,
+        onChange: (val) => {
+          setFiltroFotos(val);
+          setPaginaActual(1);
+        },
+      },
+    ],
+    [filtroTipo, filtroMarca, brandOptions, filtroGenero, filtroDecants, decantsOptions, filtroFotos, fotosOptions],
+  );
+
   return (
     <div className="products-admin">
-      <div className="admin-tools admin-tools--catalog">
-        {/* Fila 1: Buscador y acciones principales */}
-        <div className="admin-tools-top">
-          <div className="catalog-search" style={{ position: "relative" }}>
-            <Icon name="search" />
-            <input
-              placeholder="Buscar por fragancia, casa o familia..."
-              value={busqueda}
-              onChange={(e) => {
-                setBusqueda(e.target.value);
-                setPaginaActual(1);
-              }}
-              style={{ paddingRight: "32px" }}
-            />
-            {busqueda && (
-              <button
-                type="button"
-                onClick={() => {
-                  setBusqueda("");
-                  setPaginaActual(1);
-                }}
-                style={{
-                  position: "absolute",
-                  right: "8px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  border: 0,
-                  background: "none",
-                  color: "var(--muted)",
-                  cursor: "pointer",
-                  padding: "4px",
-                  display: "grid",
-                  placeItems: "center",
-                }}
-                aria-label="Borrar búsqueda"
-              >
-                <Icon name="close" size={12} />
-              </button>
-            )}
-          </div>
-
-          <div className="admin-tools-actions">
+      <AdminToolbar
+        searchValue={busqueda}
+        searchPlaceholder="Buscar por fragancia, casa o familia..."
+        onSearchChange={(val) => {
+          setBusqueda(val);
+          setPaginaActual(1);
+        }}
+        filters={toolbarFilters}
+        showReset={hayFiltrosActivos}
+        onReset={limpiarFiltros}
+        actions={
+          <>
             {onOpenImportCsv && (
               <button
                 type="button"
-                className="btn btn-outline"
-                style={{
-                  borderColor: "var(--gold)",
-                  color: "var(--ink)",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "7px",
-                  background: "var(--white)",
-                }}
+                className="btn btn-outline admin-btn-import"
                 onClick={onOpenImportCsv}
                 title="Importar catálogo masivamente desde archivo Excel o CSV"
               >
@@ -319,86 +340,9 @@ export default function ProductTable({
             <button type="button" className="btn btn-gold" onClick={onAddNew}>
               <Icon name="plus" /> Nueva fragancia
             </button>
-          </div>
-        </div>
-
-        {/* Fila 2: Filtros editoriales uniformes */}
-        <div className="admin-filters-row">
-          <div className="admin-filter-item">
-            <FilterSelect
-              ariaLabel="Filtrar por línea o gama comercial"
-              value={filtroTipo}
-              options={LINEA_OPTIONS}
-              onChange={(val) => {
-                setFiltroTipo(val);
-                setPaginaActual(1);
-              }}
-            />
-          </div>
-
-          <div className="admin-filter-item">
-            <FilterSelect
-              ariaLabel="Filtrar por marca o casa"
-              value={filtroMarca}
-              options={brandOptions}
-              searchable
-              searchPlaceholder="Buscar marca..."
-              onChange={(val) => {
-                setFiltroMarca(val);
-                setPaginaActual(1);
-              }}
-            />
-          </div>
-
-          <div className="admin-filter-item">
-            <FilterSelect
-              ariaLabel="Filtrar por género olfativo"
-              value={filtroGenero}
-              options={GENERO_OPTIONS}
-              onChange={(val) => {
-                setFiltroGenero(val);
-                setPaginaActual(1);
-              }}
-            />
-          </div>
-
-          <div className="admin-filter-item">
-            <FilterSelect
-              ariaLabel="Filtrar por disponibilidad de decants"
-              value={filtroDecants}
-              options={decantsOptions}
-              onChange={(val) => {
-                setFiltroDecants(val);
-                setPaginaActual(1);
-              }}
-            />
-          </div>
-
-          <div className="admin-filter-item">
-            <FilterSelect
-              ariaLabel="Filtrar por estado de fotografías"
-              value={filtroFotos}
-              options={fotosOptions}
-              onChange={(val) => {
-                setFiltroFotos(val);
-                setPaginaActual(1);
-              }}
-            />
-          </div>
-
-          {hayFiltrosActivos && (
-            <button
-              type="button"
-              className="admin-filter-reset"
-              onClick={limpiarFiltros}
-              title="Restablecer todos los filtros y búsqueda"
-            >
-              <Icon name="close" size={10} />
-              <span>Limpiar filtros</span>
-            </button>
-          )}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="admin-table">
         <div
