@@ -27,6 +27,487 @@ const BANNER_MEDIA_GUIDES: Record<
   },
 };
 
+function getModalTitle(esEdicion: boolean, ubicacion: UbicacionBanner): string {
+  if (ubicacion === "promo_mitad") {
+    return esEdicion ? "Editar Banner Intermedio" : "Nuevo Banner Intermedio";
+  }
+  return esEdicion ? "Editar Diapositiva Hero" : "Nueva Diapositiva Hero";
+}
+
+interface BannerPreviewProps {
+  ubicacion: UbicacionBanner;
+  titulo: string;
+  subtitulo: string;
+  descripcion: string;
+  textoBoton: string;
+  imagenDesktop: string;
+  imagenMobile: string;
+}
+
+function PreviewImagePlaceholder() {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: "rgba(255, 255, 255, 0.35)",
+        fontSize: "11px",
+        letterSpacing: "0.1em",
+        textTransform: "uppercase",
+        textAlign: "center",
+        padding: "12px",
+      }}
+    >
+      [ Fotografía no seleccionada ]
+    </div>
+  );
+}
+
+function PromoSplitPreview({
+  titulo,
+  subtitulo,
+  descripcion,
+  textoBoton,
+  imagenDesktop,
+}: Readonly<Omit<BannerPreviewProps, "ubicacion" | "imagenMobile">>) {
+  const eyebrow = descripcion ? subtitulo : "";
+  const body = descripcion || subtitulo;
+
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        background: "var(--ink)",
+        color: "var(--white)",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+          justifyContent: "center",
+          padding: "24px 26px",
+        }}
+      >
+        {eyebrow && (
+          <p
+            style={{
+              margin: "0 0 8px 0",
+              color: "var(--gold)",
+              fontSize: "9px",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              fontWeight: 600,
+            }}
+          >
+            {eyebrow}
+          </p>
+        )}
+        <h4
+          style={{
+            margin: "0 0 10px 0",
+            fontFamily: "var(--serif)",
+            fontSize: "24px",
+            color: "#ffffff",
+            fontWeight: 500,
+            lineHeight: "1.05",
+          }}
+        >
+          {titulo || "Tu aroma habla antes que tú"}
+        </h4>
+        {body && (
+          <p
+            style={{
+              margin: "0 0 16px 0",
+              color: "#c8c4bb",
+              fontSize: "11px",
+              lineHeight: "1.55",
+            }}
+          >
+            {body}
+          </p>
+        )}
+        {textoBoton && (
+          <span
+            className="btn btn-outline"
+            style={{
+              minHeight: "34px",
+              padding: "0 14px",
+              fontSize: "10px",
+              color: "var(--gold-light)",
+              borderColor: "currentColor",
+              pointerEvents: "none",
+            }}
+          >
+            {textoBoton} →
+          </span>
+        )}
+      </div>
+
+      <div
+        style={{
+          position: "relative",
+          aspectRatio: "1 / 1",
+          overflow: "hidden",
+          background: "#161814",
+        }}
+      >
+        {imagenDesktop ? (
+          <img
+            src={imagenDesktop}
+            alt={titulo || "Preview banner intermedio"}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center",
+              display: "block",
+            }}
+          />
+        ) : (
+          <PreviewImagePlaceholder />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function HeroDesktopPreview({
+  titulo,
+  subtitulo,
+  descripcion,
+  textoBoton,
+  imagenDesktop,
+}: Readonly<Omit<BannerPreviewProps, "ubicacion" | "imagenMobile">>) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: "100%",
+        aspectRatio: "21 / 9",
+        background: "var(--ink)",
+        overflow: "hidden",
+      }}
+    >
+      {imagenDesktop ? (
+        <img
+          src={imagenDesktop}
+          alt={titulo || "Preview escritorio 21:9"}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center",
+          }}
+        />
+      ) : (
+        <PreviewImagePlaceholder />
+      )}
+
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 1,
+          background:
+            "linear-gradient(90deg, rgba(8,9,8,0.95) 0%, rgba(8,9,8,0.72) 40%, rgba(8,9,8,0.13) 72%)",
+          pointerEvents: "none",
+        }}
+      />
+
+      <div
+        style={{
+          position: "absolute",
+          zIndex: 2,
+          left: "6.5%",
+          top: "50%",
+          transform: "translateY(-50%)",
+          maxWidth: "46%",
+        }}
+      >
+        {subtitulo && (
+          <p
+            style={{
+              margin: "0 0 5px 0",
+              color: "var(--gold)",
+              fontSize: "9px",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              fontWeight: 600,
+            }}
+          >
+            {subtitulo}
+          </p>
+        )}
+        <h4
+          style={{
+            margin: "0 0 8px 0",
+            fontFamily: "var(--serif)",
+            fontSize: "18px",
+            color: "#ffffff",
+            fontWeight: 500,
+            lineHeight: "1.05",
+          }}
+        >
+          {titulo || "Título de la fragancia"}
+        </h4>
+        {descripcion && (
+          <p
+            style={{
+              margin: "0 0 12px 0",
+              color: "#d8d4cb",
+              fontSize: "10.5px",
+              lineHeight: "1.45",
+            }}
+          >
+            {descripcion}
+          </p>
+        )}
+        {textoBoton && (
+          <span
+            className="btn btn-gold"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              minHeight: "30px",
+              fontSize: "9.5px",
+              padding: "5px 12px",
+              pointerEvents: "none",
+            }}
+          >
+            {textoBoton} →
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function HeroMobilePreview({
+  titulo,
+  subtitulo,
+  descripcion,
+  textoBoton,
+  imagenDesktop,
+  imagenMobile,
+}: Readonly<Omit<BannerPreviewProps, "ubicacion">>) {
+  const imagenActiva = imagenMobile || imagenDesktop;
+
+  return (
+    <div style={{ background: "#141612", padding: "16px" }}>
+      <div
+        style={{
+          maxWidth: "240px",
+          margin: "0 auto",
+          position: "relative",
+          aspectRatio: "3 / 4",
+          borderRadius: "6px",
+          overflow: "hidden",
+          background: "var(--ink)",
+          boxShadow: "0 10px 28px rgba(0, 0, 0, 0.35)",
+        }}
+      >
+        {imagenActiva ? (
+          <img
+            src={imagenActiva}
+            alt={titulo || "Preview móvil 3:4"}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center",
+            }}
+          />
+        ) : (
+          <PreviewImagePlaceholder />
+        )}
+
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 1,
+            background:
+              "linear-gradient(0deg, rgba(8,9,8,0.92) 0%, rgba(8,9,8,0.45) 45%, transparent 75%)",
+            pointerEvents: "none",
+          }}
+        />
+
+        <div
+          style={{
+            position: "absolute",
+            zIndex: 2,
+            left: "14px",
+            right: "14px",
+            bottom: "16px",
+          }}
+        >
+          {subtitulo && (
+            <p
+              style={{
+                margin: "0 0 4px 0",
+                color: "var(--gold)",
+                fontSize: "7.5px",
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                fontWeight: 600,
+              }}
+            >
+              {subtitulo}
+            </p>
+          )}
+          <h4
+            style={{
+              margin: "0 0 6px 0",
+              fontFamily: "var(--serif)",
+              fontSize: "16px",
+              color: "#ffffff",
+              fontWeight: 500,
+              lineHeight: "1.08",
+            }}
+          >
+            {titulo || "Título de la fragancia"}
+          </h4>
+          {descripcion && (
+            <p
+              style={{
+                margin: "0 0 10px 0",
+                color: "#d8d4cb",
+                fontSize: "9px",
+                lineHeight: "1.4",
+              }}
+            >
+              {descripcion}
+            </p>
+          )}
+          {textoBoton && (
+            <span
+              className="btn btn-gold"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+                minHeight: "26px",
+                fontSize: "8.5px",
+                padding: "4px 10px",
+                pointerEvents: "none",
+              }}
+            >
+              {textoBoton} →
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BannerLivePreview(props: Readonly<BannerPreviewProps>) {
+  const [vistaPreview, setVistaPreview] = useState<"desktop" | "mobile">("desktop");
+  const esPromo = props.ubicacion === "promo_mitad";
+  const labelHeader = esPromo
+    ? "Previsualización en tiempo real (Banner Intermedio · 50/50 · 1:1)"
+    : "Previsualización en tiempo real (Portada 21:9)";
+
+  return (
+    <div
+      style={{
+        borderRadius: "4px",
+        border: "1px solid var(--line)",
+        overflow: "hidden",
+        background: "var(--ivory)",
+      }}
+    >
+      <div
+        style={{
+          padding: "8px 14px",
+          background: "rgba(10, 11, 10, 0.03)",
+          borderBottom: "1px solid var(--line)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          flexWrap: "wrap",
+        }}
+      >
+        <span
+          style={{
+            fontSize: "11px",
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: "var(--muted)",
+            fontWeight: 600,
+          }}
+        >
+          {labelHeader}
+        </span>
+
+        {!esPromo && (
+          <div className="brands-tabs">
+            <button
+              type="button"
+              className={`brands-tab-btn${vistaPreview === "desktop" ? " is-active" : ""}`}
+              style={{ padding: "4px 10px", fontSize: "11px" }}
+              onClick={() => setVistaPreview("desktop")}
+            >
+              Escritorio 21:9
+            </button>
+            <button
+              type="button"
+              className={`brands-tab-btn${vistaPreview === "mobile" ? " is-active" : ""}`}
+              style={{ padding: "4px 10px", fontSize: "11px" }}
+              onClick={() => setVistaPreview("mobile")}
+            >
+              Móvil 3:4
+            </button>
+          </div>
+        )}
+      </div>
+
+      {esPromo && (
+        <PromoSplitPreview
+          titulo={props.titulo}
+          subtitulo={props.subtitulo}
+          descripcion={props.descripcion}
+          textoBoton={props.textoBoton}
+          imagenDesktop={props.imagenDesktop}
+        />
+      )}
+
+      {!esPromo && vistaPreview === "desktop" && (
+        <HeroDesktopPreview
+          titulo={props.titulo}
+          subtitulo={props.subtitulo}
+          descripcion={props.descripcion}
+          textoBoton={props.textoBoton}
+          imagenDesktop={props.imagenDesktop}
+        />
+      )}
+
+      {!esPromo && vistaPreview === "mobile" && (
+        <HeroMobilePreview
+          titulo={props.titulo}
+          subtitulo={props.subtitulo}
+          descripcion={props.descripcion}
+          textoBoton={props.textoBoton}
+          imagenDesktop={props.imagenDesktop}
+          imagenMobile={props.imagenMobile}
+        />
+      )}
+    </div>
+  );
+}
+
 function BannerLocationTabs({
   ubicacion,
   onChange,
@@ -572,6 +1053,7 @@ export default function BannersManagementPage({
             const realIndex = banners.findIndex((item) => item.id === b.id);
             const esPrimera = realIndex <= 0;
             const esUltima = realIndex >= banners.length - 1;
+            const esPromo = ubicacion === "promo_mitad";
 
             return (
               <div
@@ -583,7 +1065,7 @@ export default function BannersManagementPage({
                   boxShadow: "0 4px 18px rgba(10, 11, 10, 0.04)",
                   overflow: "hidden",
                   display: "grid",
-                  gridTemplateColumns: "340px 1fr auto",
+                  gridTemplateColumns: esPromo ? "180px 1fr auto" : "360px 1fr auto",
                   gap: "24px",
                   alignItems: "center",
                   padding: "20px",
@@ -595,7 +1077,7 @@ export default function BannersManagementPage({
                 <div
                   style={{
                     position: "relative",
-                    aspectRatio: "16 / 9",
+                    aspectRatio: esPromo ? "1 / 1" : "21 / 9",
                     borderRadius: "3px",
                     overflow: "hidden",
                     background: "var(--ink)",
@@ -609,6 +1091,7 @@ export default function BannersManagementPage({
                       width: "100%",
                       height: "100%",
                       objectFit: "cover",
+                      objectPosition: "center",
                     }}
                   />
 
@@ -953,7 +1436,7 @@ export default function BannersManagementPage({
                     fontWeight: 400,
                   }}
                 >
-                  {bannerEnEdicion ? "Editar Diapositiva Hero" : "Nueva Diapositiva Hero"}
+                  {getModalTitle(Boolean(bannerEnEdicion), ubicacion)}
                 </h3>
               </div>
               <button
@@ -992,137 +1475,15 @@ export default function BannersManagementPage({
                 )}
 
                 {/* Previsualización en vivo */}
-                <div
-                  style={{
-                    borderRadius: "4px",
-                    border: "1px solid var(--line)",
-                    overflow: "hidden",
-                    background: "var(--ivory)",
-                  }}
-                >
-                  <div
-                    style={{
-                      padding: "10px 14px",
-                      background: "rgba(10, 11, 10, 0.03)",
-                      borderBottom: "1px solid var(--line)",
-                      fontSize: "11px",
-                      letterSpacing: "0.1em",
-                      textTransform: "uppercase",
-                      color: "var(--muted)",
-                      fontWeight: 600,
-                    }}
-                  >
-                    Previsualización en tiempo real (Portada)
-                  </div>
-                  <div
-                    style={{
-                      position: "relative",
-                      aspectRatio: "21 / 9",
-                      background: "var(--ink)",
-                      overflow: "hidden",
-                      display: "flex",
-                      alignItems: "center",
-                      padding: "24px 30px",
-                    }}
-                  >
-                    {imagenDesktop ? (
-                      <img
-                        src={imagenDesktop}
-                        alt="Preview"
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          filter: "brightness(0.9)",
-                        }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "rgba(255, 255, 255, 0.3)",
-                          fontSize: "12px",
-                          letterSpacing: "0.1em",
-                          textTransform: "uppercase",
-                        }}
-                      >
-                        [ Fotografía no seleccionada ]
-                      </div>
-                    )}
-
-                    {/* Sombra degradada idéntica a la home */}
-                    <div
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        background: "linear-gradient(to right, rgba(5,6,5,0.85) 0%, rgba(5,6,5,0.4) 60%, transparent 100%)",
-                      }}
-                    />
-
-                    {/* Contenido en vivo */}
-                    <div style={{ position: "relative", zIndex: 2, maxWidth: "440px" }}>
-                      {subtitulo && (
-                        <p
-                          style={{
-                            margin: "0 0 6px 0",
-                            color: "var(--gold)",
-                            fontSize: "10px",
-                            letterSpacing: "0.2em",
-                            textTransform: "uppercase",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {subtitulo}
-                        </p>
-                      )}
-                      <h4
-                        style={{
-                          margin: "0 0 8px 0",
-                          fontFamily: "var(--serif)",
-                          fontSize: "22px",
-                          color: "#ffffff",
-                          fontWeight: 400,
-                          lineHeight: "1.2",
-                        }}
-                      >
-                        {titulo || "Título de la fragancia"}
-                      </h4>
-                      {descripcion && (
-                        <p
-                          style={{
-                            margin: "0 0 14px 0",
-                            color: "rgba(255, 255, 255, 0.82)",
-                            fontSize: "11.5px",
-                            lineHeight: "1.5",
-                          }}
-                        >
-                          {descripcion}
-                        </p>
-                      )}
-                      {textoBoton && (
-                        <span
-                          className="btn btn-gold"
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "6px",
-                            fontSize: "11px",
-                            padding: "6px 14px",
-                            pointerEvents: "none",
-                          }}
-                        >
-                          {textoBoton} →
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                <BannerLivePreview
+                  ubicacion={ubicacion}
+                  titulo={titulo}
+                  subtitulo={subtitulo}
+                  descripcion={descripcion}
+                  textoBoton={textoBoton}
+                  imagenDesktop={imagenDesktop}
+                  imagenMobile={imagenMobile}
+                />
 
                 {/* Bloque 1: Textos Editoriales */}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
