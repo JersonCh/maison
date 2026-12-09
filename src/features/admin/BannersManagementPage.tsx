@@ -11,6 +11,22 @@ interface Props {
 type FiltroEstadoBanner = "todas" | "activas" | "pausadas";
 type UbicacionBanner = "hero_home" | "promo_mitad";
 
+const BANNER_MEDIA_GUIDES: Record<
+  UbicacionBanner,
+  { desktopLabel: string; desktopHint: string; mobileHint: string }
+> = {
+  hero_home: {
+    desktopLabel: "Fotografía Panorámica (Escritorio / Laptops) *",
+    desktopHint: "Recomendado: 1920 × 820 px (21:9, o 1440 × 680 px) · WebP o JPG",
+    mobileHint: "Recomendado: 1080 × 1440 px (3:4 vertical). Si se omite, se adapta la de escritorio.",
+  },
+  promo_mitad: {
+    desktopLabel: "Fotografía del Banner Intermedio *",
+    desktopHint: "Recomendado: 1200 × 1200 px (1:1 cuadrado) o 1080 × 1350 px (4:5) · WebP o JPG",
+    mobileHint: "Opcional: el banner intermedio usa la foto principal en escritorio y móvil.",
+  },
+};
+
 function BannerLocationTabs({
   ubicacion,
   onChange,
@@ -149,6 +165,7 @@ export default function BannersManagementPage({
   const [cargando, setCargando] = useState(true);
   const [ubicacion, setUbicacion] = useState<UbicacionBanner>("hero_home");
   const [filtroEstado, setFiltroEstado] = useState<FiltroEstadoBanner>("todas");
+  const mediaGuide = BANNER_MEDIA_GUIDES[ubicacion];
 
   // Modal de edición / creación
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -260,7 +277,7 @@ export default function BannersManagementPage({
       // Optimizar banner automáticamente antes de enviar a R2 (< 1 MB)
       const archivoOptimizado = await optimizarImagenParaWebP(file, {
         maxAncho: destino === "desktop" ? 1920 : 1080,
-        maxAlto: destino === "desktop" ? 1080 : 1440,
+        maxAlto: destino === "desktop" ? 1200 : 1440,
         calidadInicial: 0.85,
         maxBytes: 1024 * 1024,
       });
@@ -1243,10 +1260,10 @@ export default function BannersManagementPage({
                     <div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                         <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)" }}>
-                          Fotografía Panorámica (Escritorio / Laptops) *
+                          {mediaGuide.desktopLabel}
                         </span>
                         <small style={{ color: "var(--muted)", fontSize: "11px" }}>
-                          Recomendado: 1920 × 1080 px (WebP o JPG)
+                          {mediaGuide.desktopHint}
                         </small>
                       </div>
 
@@ -1306,7 +1323,7 @@ export default function BannersManagementPage({
                           Fotografía Vertical Móvil (Opcional)
                         </span>
                         <small style={{ color: "var(--muted)", fontSize: "11px" }}>
-                          Recomendado: 1080 × 1350 px. Si se omite, se adapta la de escritorio.
+                          {mediaGuide.mobileHint}
                         </small>
                       </div>
 
