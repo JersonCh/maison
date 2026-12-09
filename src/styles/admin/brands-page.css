@@ -1,0 +1,256 @@
+/* =============================================================================
+   MAISON DES PARFUMS - MÓDULO DE GESTIÓN DE CASAS DE PERFUMERÍA (MARCAS)
+   Estilos dedicados para aislar el diseño editorial de reglas globales
+   ============================================================================= */
+
+.brands-page-container {
+  padding-top: 28px;
+}
+
+/* 1. BARRA SUPERIOR DE ACCIONES */
+.brands-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.brands-top-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.btn.btn-gold.brands-create-btn {
+  min-height: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+}
+
+/* 2. TARJETAS DE MÉTRICAS */
+.brands-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.brand-metric-card {
+  padding: 16px 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.brand-metric-card--todas.is-active {
+  background: var(--ivory);
+  border-color: var(--gold);
+}
+
+.brand-metric-card--disenador.is-active {
+  background: rgba(240, 212, 126, 0.15);
+  border-color: var(--gold-deep);
+}
+
+.brand-metric-card--arabe.is-active {
+  background: rgba(70, 106, 77, 0.08);
+  border-color: #466a4d;
+}
+
+.brand-metric-card--nicho.is-active {
+  background: rgba(147, 51, 234, 0.08);
+  border-color: #7c3aed;
+}
+
+.brand-metric-card--cosmeticos.is-active {
+  background: rgba(157, 75, 99, 0.1);
+  border-color: #9d4b63;
+}
+
+.brand-metric-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-metric-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.brand-metric-card--disenador .brand-metric-dot {
+  background: var(--gold-deep);
+}
+
+.brand-metric-card--arabe .brand-metric-dot {
+  background: #2f4f35;
+}
+
+.brand-metric-card--nicho .brand-metric-dot {
+  background: #6b21a8;
+}
+
+.brand-metric-card--cosmeticos .brand-metric-dot {
+  background: #9d4b63;
+}
+
+.brand-metric-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  display: block;
+  color: var(--muted);
+}
+
+.brand-metric-card--disenador .brand-metric-label {
+  color: var(--gold-deep);
+}
+
+.brand-metric-card--arabe .brand-metric-label {
+  color: #2f4f35;
+}
+
+.brand-metric-card--nicho .brand-metric-label {
+  color: #6b21a8;
+}
+
+.brand-metric-card--cosmeticos .brand-metric-label {
+  color: #9d4b63;
+}
+
+.brand-metric-count {
+  font-size: 26px;
+  font-weight: 700;
+  margin-top: 4px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.brand-metric-card--disenador .brand-metric-count {
+  color: var(--gold-deep);
+}
+
+.brand-metric-card--arabe .brand-metric-count {
+  color: #2f4f35;
+}
+
+.brand-metric-card--nicho .brand-metric-count {
+  color: #6b21a8;
+}
+
+.brand-metric-card--cosmeticos .brand-metric-count {
+  color: #9d4b63;
+}
+
+/* 3. BARRA DE HERRAMIENTAS: BÚSQUEDA Y PESTAÑAS */
+.brands-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 18px;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.brands-search-wrap {
+  position: relative;
+  min-width: 260px;
+  flex: 1 1 280px;
+}
+
+.brands-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.brands-search-input {
+  width: 100%;
+  padding: 9px 12px 9px 36px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--white);
+  color: var(--ink);
+  outline: none;
+}
+
+.brands-search-input:focus {
+  border-color: var(--gold);
+}
+
+.brands-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.brands-tab-btn {
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.brands-tab-btn.is-active {
+  font-weight: 600;
+  border-color: var(--gold);
+  background: var(--white);
+  color: var(--ink);
+}
+
+/* 4. ESTADO VACÍO Y CUADRÍCULA */
+.brands-empty {
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+.brands-empty p {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+}
+
+.btn.btn-outline.brands-empty-btn {
+  min-height: auto;
+  padding: 9px 18px;
+  font-size: 12px;
+}
+
+.brands-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+

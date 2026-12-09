@@ -1,0 +1,366 @@
+/* 7. MODAL DE CREACIÓN / EDICIÓN DE PRODUCTO */
+.admin-modal {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 6, 5, 0.72);
+  backdrop-filter: blur(4px);
+}
+.admin-modal form {
+  width: min(880px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 36px 42px;
+  background: var(--white);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+  border-radius: 4px;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+
+/* Pestañas del Modal (Opción B) */
+.modal-tabs-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #ebe9e3;
+  padding-bottom: 0;
+  overflow-x: auto;
+}
+.modal-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all 0.2s ease;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+.modal-tab-btn:hover {
+  color: var(--ink);
+  background: rgba(215, 173, 87, 0.05);
+}
+.modal-tab-btn.active {
+  color: var(--gold-deep);
+  border-bottom-color: var(--gold);
+  font-weight: 600;
+}
+.modal-tab-btn .tab-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #eae8e2;
+  font-size: 11px;
+  color: #555;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.modal-tab-btn.active .tab-num {
+  background: var(--gold);
+  color: #000;
+}
+
+.modal-actions-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.modal-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.modal-head small {
+  color: var(--gold-deep);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.modal-head h2 {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.modal-head button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: #777;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  transition: color 0.15s ease;
+}
+.modal-head button:hover {
+  color: var(--ink);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+.form-grid .full-field {
+  grid-column: 1 / -1;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+
+.admin-fieldset {
+  margin-bottom: 26px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #ebe9e3;
+}
+.admin-fieldset:last-of-type {
+  border-bottom: none;
+}
+.admin-fieldset-legend {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.admin-fieldset-legend span {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+/* Slots de fotografías */
+.photo-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 10px;
+}
+.photo-slot-card {
+  border: 1px solid #e2e0da;
+  background: #faf9f6;
+  padding: 14px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.2s ease;
+}
+.photo-slot-card:hover {
+  border-color: var(--gold);
+}
+.photo-slot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.photo-slot-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+.photo-slot-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #eae8e2;
+  color: #666;
+  font-weight: 500;
+}
+.photo-slot-badge.principal {
+  background: #e8d6ae;
+  color: #5a4313;
+  font-weight: 600;
+}
+.photo-slot-preview {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #f7f6f2;
+  border: 1.5px dashed #dcdad3;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.photo-slot-preview:hover {
+  border-color: var(--gold-deep);
+  background: #fdfcf9;
+}
+.photo-slot-preview.has-photo {
+  border-style: solid;
+  border-color: #e5e3dc;
+  background: #111;
+}
+.photo-slot-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-slot-empty-label {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  user-select: none;
+  transition: color 0.15s ease;
+}
+.photo-slot-empty-label:hover {
+  color: var(--gold-deep);
+}
+.photo-slot-icon {
+  width: 32px;
+  height: 32px;
+  opacity: 0.5;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.photo-slot-empty-label:hover .photo-slot-icon {
+  opacity: 0.85;
+  transform: scale(1.08);
+}
+.photo-slot-empty {
+  font-size: 12px;
+  font-weight: 500;
+}
+.photo-slot-hint {
+  font-size: 10.5px;
+  opacity: 0.75;
+}
+.photo-slot-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.btn-upload-file {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+  user-select: none;
+}
+.btn-upload-file:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+.btn-upload-file.uploading {
+  opacity: 0.7;
+  cursor: wait;
+}
+.btn-clear-photo {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 4px;
+  text-decoration: underline;
+  transition: color 0.15s ease;
+}
+.btn-clear-photo:hover {
+  color: #9b1c1c;
+}
+.photo-slot-url-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+  display: block;
+}
+.photo-upload-error {
+  padding: 10px 14px;
+  background: #fdf2f2;
+  border: 1px solid #f8b4b4;
+  border-radius: 4px;
+  color: #9b1c1c;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+.photo-slot-input input {
+  width: 100%;
+  font-size: 11px;
+  padding: 7px 9px;
+  border: 1px solid #dcdad3;
+  background: #fff;
+  border-radius: 3px;
+}
+.photo-slot-input input:focus {
+  border-color: var(--gold);
+  outline: none;
+}
+.toggle-field-btn {
+  border: 0;
+  background: none;
+  color: var(--gold-deep);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 0 0 0;
+  text-align: left;
+  display: inline-block;
+  font-family: var(--sans);
+}
+.toggle-field-btn:hover {
+  color: var(--gold);
+  text-decoration: underline;
+}
+

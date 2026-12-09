@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { useStore } from "@nanostores/react";
 import {
-  $cart,
   $isCartOpen,
   closeCart,
   updateCartQty,
   removeFromCart,
 } from "./cartStore";
+import { useHydratedCart } from "./useHydratedCart";
 import type { Product } from "@/types/product";
 import type { Cosmetic } from "@/types/cosmetic";
 import type { CartLine } from "@/types/cart";
@@ -38,7 +38,7 @@ function renderCartVariantTag(line: CartLine) {
 }
 
 export default function CartDrawer({ phone }: Readonly<Props>) {
-  const cart = useStore($cart);
+  const cart = useHydratedCart();
   const isOpen = useStore($isCartOpen);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [allCosmetics, setAllCosmetics] = useState<Cosmetic[]>([]);

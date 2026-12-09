@@ -1,9 +1,9 @@
-import { useStore } from "@nanostores/react";
-import { $cart, openCart, openSearch, openMobileMenu } from "./cartStore";
+import { openCart, openSearch, openMobileMenu } from "./cartStore";
+import { useHydratedCart } from "./useHydratedCart";
 import Icon from "@/components/ui/Icon";
 
 export function CartButton() {
-  const cart = useStore($cart);
+  const cart = useHydratedCart();
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (

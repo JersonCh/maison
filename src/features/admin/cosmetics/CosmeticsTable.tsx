@@ -7,6 +7,8 @@ import {
 import { formatPrice } from "@/lib/formatters";
 import Icon from "@/components/ui/Icon";
 import AdminPagination from "@/components/admin/AdminPagination";
+import AdminToolbar, { type AdminToolbarFilter } from "@/components/admin/AdminToolbar";
+import type { FilterSelectOption } from "@/components/ui/FilterSelect";
 
 interface Props {
   cosmetics: CosmeticAdminItem[];
@@ -17,6 +19,17 @@ interface Props {
 }
 
 const ITEMS_PER_PAGE = 8;
+
+const TIPO_OPTIONS: FilterSelectOption[] = [
+  { value: "", label: "Todos los tipos" },
+  ...COSMETIC_CATEGORIES.map((cat) => ({ value: cat, label: cat })),
+];
+
+const ESTADO_OPTIONS: FilterSelectOption[] = [
+  { value: "", label: "Todos los estados" },
+  { value: "activos", label: "Activos" },
+  { value: "borradores", label: "Borradores" },
+];
 
 function esFotoPendienteCosmetico(c: CosmeticAdminItem): boolean {
   return (
@@ -51,8 +64,8 @@ function cumpleFiltrosCosmetico(
   ) {
     return false;
   }
-  if (categoria !== "todos" && c.categoria !== categoria) return false;
-  if (marca !== "todos" && c.marca !== marca) return false;
+  if (categoria && c.categoria !== categoria) return false;
+  if (marca && c.marca !== marca) return false;
   if (estado === "activos" && !c.activo) return false;
   if (estado === "borradores" && c.activo) return false;
 
@@ -199,10 +212,10 @@ export default function CosmeticsTable({
   onAddNew,
 }: Readonly<Props>) {
   const [busqueda, setBusqueda] = useState("");
-  const [filtroCategoria, setFiltroCategoria] = useState<string>("todos");
-  const [filtroMarca, setFiltroMarca] = useState<string>("todos");
-  const [filtroEstado, setFiltroEstado] = useState<string>("todos");
-  const [filtroFotos, setFiltroFotos] = useState<string>("todos");
+  const [filtroCategoria, setFiltroCategoria] = useState<string>("");
+  const [filtroMarca, setFiltroMarca] = useState<string>("");
+  const [filtroEstado, setFiltroEstado] = useState<string>("");
+  const [filtroFotos, setFiltroFotos] = useState<string>("");
   const [paginaActual, setPaginaActual] = useState(1);
 
   const marcasDisponibles = useMemo(() => {
@@ -211,27 +224,47 @@ export default function CosmeticsTable({
     ).sort((a, b) => a.localeCompare(b));
   }, [cosmetics]);
 
+  const brandOptions = useMemo<FilterSelectOption[]>(
+    () => [
+      { value: "", label: "Todas las marcas" },
+      ...marcasDisponibles.map((m) => ({ value: m, label: m })),
+    ],
+    [marcasDisponibles],
+  );
+
   const totalPendientesFoto = useMemo(
     () => cosmetics.filter(esFotoPendienteCosmetico).length,
     [cosmetics],
   );
 
+  const fotosOptions = useMemo<FilterSelectOption[]>(() => {
+    const etiquetaPendientes =
+      totalPendientesFoto > 0
+        ? `Pendientes de foto (${totalPendientesFoto})`
+        : "Pendientes de foto";
+    return [
+      { value: "", label: "Fotos: Todas" },
+      { value: "con_foto", label: "Con fotografías" },
+      { value: "pendientes", label: etiquetaPendientes },
+    ];
+  }, [totalPendientesFoto]);
+
   const hayFiltrosActivos = useMemo(() => {
     return (
       Boolean(busqueda.trim()) ||
-      filtroCategoria !== "todos" ||
-      filtroMarca !== "todos" ||
-      filtroEstado !== "todos" ||
-      filtroFotos !== "todos"
+      Boolean(filtroCategoria) ||
+      Boolean(filtroMarca) ||
+      Boolean(filtroEstado) ||
+      Boolean(filtroFotos)
     );
   }, [busqueda, filtroCategoria, filtroMarca, filtroEstado, filtroFotos]);
 
   const limpiarFiltros = () => {
     setBusqueda("");
-    setFiltroCategoria("todos");
-    setFiltroMarca("todos");
-    setFiltroEstado("todos");
-    setFiltroFotos("todos");
+    setFiltroCategoria("");
+    setFiltroMarca("");
+    setFiltroEstado("");
+    setFiltroFotos("");
     setPaginaActual(1);
   };
 
@@ -310,198 +343,72 @@ export default function CosmeticsTable({
     );
   };
 
+  const toolbarFilters = useMemo<AdminToolbarFilter[]>(
+    () => [
+      {
+        id: "tipo",
+        ariaLabel: "Filtrar por tipo de producto",
+        value: filtroCategoria,
+        options: TIPO_OPTIONS,
+        onChange: (val) => {
+          setFiltroCategoria(val);
+          setPaginaActual(1);
+        },
+      },
+      {
+        id: "marca",
+        ariaLabel: "Filtrar por marca",
+        value: filtroMarca,
+        options: brandOptions,
+        searchable: true,
+        searchPlaceholder: "Buscar marca...",
+        onChange: (val) => {
+          setFiltroMarca(val);
+          setPaginaActual(1);
+        },
+      },
+      {
+        id: "estado",
+        ariaLabel: "Filtrar por estado",
+        value: filtroEstado,
+        options: ESTADO_OPTIONS,
+        onChange: (val) => {
+          setFiltroEstado(val);
+          setPaginaActual(1);
+        },
+      },
+      {
+        id: "fotos",
+        ariaLabel: "Filtrar por estado de fotografías",
+        value: filtroFotos,
+        options: fotosOptions,
+        onChange: (val) => {
+          setFiltroFotos(val);
+          setPaginaActual(1);
+        },
+      },
+    ],
+    [filtroCategoria, filtroMarca, brandOptions, filtroEstado, filtroFotos, fotosOptions],
+  );
+
   return (
     <div className="products-admin">
-      <div
-        className="admin-tools"
-        style={{ gap: "14px", alignItems: "center", flexWrap: "wrap" }}
-      >
-        <div
-          style={{
-            display: "flex",
-            gap: "8px",
-            alignItems: "center",
-            flex: 1,
-            flexWrap: "wrap",
-            minWidth: "300px",
-          }}
-        >
-          <div
-            className="catalog-search"
-            style={{ position: "relative", minWidth: "220px", flex: "1 1 220px" }}
-          >
-            <Icon name="search" />
-            <input
-              placeholder="Buscar cosmético o marca..."
-              value={busqueda}
-              onChange={(e) => {
-                setBusqueda(e.target.value);
-                setPaginaActual(1);
-              }}
-              style={{ paddingRight: "25px" }}
-            />
-            {busqueda && (
-              <button
-                type="button"
-                onClick={() => {
-                  setBusqueda("");
-                  setPaginaActual(1);
-                }}
-                style={{
-                  position: "absolute",
-                  right: "6px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  border: 0,
-                  background: "none",
-                  color: "var(--muted)",
-                  cursor: "pointer",
-                  padding: "4px",
-                  display: "grid",
-                  placeItems: "center",
-                }}
-                aria-label="Borrar búsqueda"
-              >
-                <Icon name="close" size={12} />
-              </button>
-            )}
-          </div>
-
-          <select
-            value={filtroCategoria}
-            onChange={(e) => {
-              setFiltroCategoria(e.target.value);
-              setPaginaActual(1);
-            }}
-            style={{
-              padding: "10px 12px",
-              fontSize: "12.5px",
-              border:
-                filtroCategoria !== "todos"
-                  ? "1px solid var(--gold)"
-                  : "1px solid #dcdad3",
-              background:
-                filtroCategoria !== "todos" ? "rgba(215, 173, 87, 0.08)" : "#fff",
-              cursor: "pointer",
-              borderRadius: "4px",
-              fontWeight: filtroCategoria !== "todos" ? 600 : "normal",
-            }}
-          >
-            <option value="todos">Todos los tipos</option>
-            {COSMETIC_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={filtroMarca}
-            onChange={(e) => {
-              setFiltroMarca(e.target.value);
-              setPaginaActual(1);
-            }}
-            style={{
-              padding: "10px 12px",
-              fontSize: "12.5px",
-              border:
-                filtroMarca !== "todos"
-                  ? "1px solid var(--gold)"
-                  : "1px solid #dcdad3",
-              background:
-                filtroMarca !== "todos" ? "rgba(215, 173, 87, 0.08)" : "#fff",
-              cursor: "pointer",
-              borderRadius: "4px",
-              fontWeight: filtroMarca !== "todos" ? 600 : "normal",
-            }}
-          >
-            <option value="todos">Todas las marcas</option>
-            {marcasDisponibles.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={filtroEstado}
-            onChange={(e) => {
-              setFiltroEstado(e.target.value);
-              setPaginaActual(1);
-            }}
-            style={{
-              padding: "10px 12px",
-              fontSize: "12.5px",
-              border:
-                filtroEstado !== "todos"
-                  ? "1px solid var(--gold)"
-                  : "1px solid #dcdad3",
-              background:
-                filtroEstado !== "todos" ? "rgba(215, 173, 87, 0.08)" : "#fff",
-              cursor: "pointer",
-              borderRadius: "4px",
-              fontWeight: filtroEstado !== "todos" ? 600 : "normal",
-            }}
-          >
-            <option value="todos">Todos los estados</option>
-            <option value="activos">Activos</option>
-            <option value="borradores">Borradores</option>
-          </select>
-
-          <select
-            value={filtroFotos}
-            onChange={(e) => {
-              setFiltroFotos(e.target.value);
-              setPaginaActual(1);
-            }}
-            style={{
-              padding: "10px 12px",
-              fontSize: "12.5px",
-              border:
-                filtroFotos !== "todos"
-                  ? "1px solid var(--gold)"
-                  : "1px solid #dcdad3",
-              background:
-                filtroFotos !== "todos" ? "rgba(215, 173, 87, 0.08)" : "#fff",
-              cursor: "pointer",
-              borderRadius: "4px",
-              fontWeight: filtroFotos !== "todos" ? 600 : "normal",
-            }}
-          >
-            <option value="todos">Fotos: Todas</option>
-            <option value="con_foto">Con fotografías</option>
-            <option value="pendientes">
-              Pendientes de foto {totalPendientesFoto > 0 ? `(${totalPendientesFoto})` : ""}
-            </option>
-          </select>
-
-          {hayFiltrosActivos && (
-            <button
-              type="button"
-              onClick={limpiarFiltros}
-              style={{
-                background: "none",
-                border: "1px dashed #c0bcaf",
-                padding: "8px 12px",
-                borderRadius: "4px",
-                fontSize: "12px",
-                color: "var(--muted)",
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-              }}
-            >
-              <Icon name="close" size={10} />
-              <span>Limpiar filtros</span>
-            </button>
-          )}
-        </div>
-
-        <button type="button" className="btn btn-gold" onClick={onAddNew}>
-          <Icon name="plus" /> Nuevo Cosmético
-        </button>
-      </div>
+      <AdminToolbar
+        searchValue={busqueda}
+        searchPlaceholder="Buscar cosmético o marca..."
+        onSearchChange={(val) => {
+          setBusqueda(val);
+          setPaginaActual(1);
+        }}
+        filters={toolbarFilters}
+        showReset={hayFiltrosActivos}
+        onReset={limpiarFiltros}
+        actions={
+          <button type="button" className="btn btn-gold" onClick={onAddNew}>
+            <Icon name="plus" /> Nuevo cosmético
+          </button>
+        }
+      />
 
       <div className="admin-table">
         <div

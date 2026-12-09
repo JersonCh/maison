@@ -1,0 +1,22 @@
+/* Panel administrativo — módulos en orden de cascada (no reordenar) */
+@import "./login.css";
+@import "./fields.css";
+@import "./shell.css";
+@import "./dashboard.css";
+@import "./toolbar.css";
+@import "./table.css";
+@import "./pagination.css";
+@import "./product-modal.css";
+@import "./placeholders.css";
+@import "./slug-box.css";
+@import "./product-page.css";
+@import "./responsive.css";
+@import "./csv-modal.css";
+@import "./settings-layout.css";
+@import "./settings-fields.css";
+@import "./settings-preview.css";
+@import "./settings-social.css";
+@import "./settings-actions.css";
+@import "./brands-page.css";
+@import "./brands-card.css";
+@import "./brands-modal.css";

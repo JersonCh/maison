@@ -1,0 +1,73 @@
+/* 8. SECCIÓN CONFIGURACIÓN Y PLACEHOLDERS */
+.admin-placeholder,
+.settings-card {
+  max-width: 900px;
+  padding: 30px 0;
+}
+.admin-placeholder header h2,
+.settings-card header h2 {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 6px 0 6px;
+}
+.admin-placeholder header p,
+.settings-card header p {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin: 0;
+}
+.admin-placeholder > div:last-child {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 30px;
+}
+.admin-placeholder article {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--white);
+  border: 1px solid #e5e3dc;
+  border-radius: 4px;
+}
+.admin-placeholder article > span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-placeholder article strong {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.admin-placeholder article button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.settings-card label {
+  margin-top: 20px;
+}
+.settings-card .btn {
+  margin-top: 18px;
+  padding: 12px 28px;
+  font-size: 13px;
+  font-weight: 600;
+}
+

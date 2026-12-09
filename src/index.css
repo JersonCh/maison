@@ -24,5 +24,4 @@
 @import "./styles/drawers-modals.css";
 
 /* 5. Panel Administrativo */
-@import "./styles/admin.css";
-@import "./styles/admin-brands.css";
+@import "./styles/admin/index.css";
