@@ -508,6 +508,226 @@ function BannerLivePreview(props: Readonly<BannerPreviewProps>) {
   );
 }
 
+interface BannerImageUploadSlotProps {
+  label: string;
+  hint: string;
+  value: string;
+  aspectRatio: string;
+  thumbWidth: string;
+  uploading: boolean;
+  allowRemove?: boolean;
+  onSelectFile: (file: File) => void;
+  onRemove?: () => void;
+}
+
+function BannerImageStatusInfo({ value }: Readonly<{ value: string }>) {
+  const isStoredInR2 = value.startsWith("/api/images/");
+  if (isStoredInR2) {
+    const fileName = value.split("/").pop() || "imagen.webp";
+    return (
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div style={{ fontSize: "12px", fontWeight: 600, color: "#166534" }}>
+          ✓ Guardada en Cloudflare R2
+        </div>
+        <div
+          style={{
+            fontSize: "11px",
+            color: "var(--muted)",
+            marginTop: "2px",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+          title={fileName}
+        >
+          {fileName}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minWidth: 0, flex: 1 }}>
+      <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--gold-deep)" }}>
+        Imagen externa temporal
+      </div>
+      <div style={{ fontSize: "11px", color: "var(--muted)", marginTop: "2px" }}>
+        Sube un archivo para alojarla en R2
+      </div>
+    </div>
+  );
+}
+
+function BannerImageUploadSlot({
+  label,
+  hint,
+  value,
+  aspectRatio,
+  thumbWidth,
+  uploading,
+  allowRemove = false,
+  onSelectFile,
+  onRemove,
+}: Readonly<BannerImageUploadSlotProps>) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const handleDropFile = (e: React.DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file && !uploading) {
+      onSelectFile(file);
+    }
+  };
+
+  return (
+    <div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "8px",
+          flexWrap: "wrap",
+          marginBottom: "6px",
+        }}
+      >
+        <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)" }}>
+          {label}
+        </span>
+        <small style={{ color: "var(--muted)", fontSize: "11px" }}>{hint}</small>
+      </div>
+
+      <input
+        type="file"
+        ref={inputRef}
+        accept="image/webp,image/jpeg,image/png,image/avif"
+        style={{ display: "none" }}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) onSelectFile(file);
+          e.target.value = "";
+        }}
+      />
+
+      {value ? (
+        <div
+          style={{
+            background: "var(--white)",
+            border: "1px solid var(--line)",
+            borderRadius: "4px",
+            padding: "10px 12px",
+            display: "flex",
+            alignItems: "center",
+            gap: "14px",
+          }}
+        >
+          <img
+            src={value}
+            alt={label}
+            style={{
+              width: thumbWidth,
+              aspectRatio,
+              objectFit: "cover",
+              objectPosition: "center",
+              borderRadius: "3px",
+              background: "var(--ink)",
+              flexShrink: 0,
+            }}
+          />
+
+          <BannerImageStatusInfo value={value} />
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => inputRef.current?.click()}
+              disabled={uploading}
+              style={{
+                whiteSpace: "nowrap",
+                minHeight: "34px",
+                padding: "6px 12px",
+                fontSize: "11.5px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              <Icon name="upload" size={13} />
+              {uploading ? "Subiendo..." : "Cambiar imagen"}
+            </button>
+
+            {allowRemove && onRemove && (
+              <button
+                type="button"
+                onClick={onRemove}
+                disabled={uploading}
+                aria-label="Quitar imagen móvil"
+                style={{
+                  background: "transparent",
+                  border: "1px solid var(--line)",
+                  borderRadius: "3px",
+                  padding: "6px 10px",
+                  fontSize: "11.5px",
+                  color: "var(--muted)",
+                  cursor: uploading ? "not-allowed" : "pointer",
+                }}
+              >
+                Quitar
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDropFile}
+          disabled={uploading}
+          style={{
+            width: "100%",
+            border: dragging ? "1.5px dashed var(--gold-deep)" : "1.5px dashed #cfc9ba",
+            background: dragging ? "rgba(215, 173, 87, 0.08)" : "var(--white)",
+            padding: "18px 16px",
+            borderRadius: "4px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "6px",
+            cursor: uploading ? "not-allowed" : "pointer",
+            color: "var(--ink)",
+            transition: "border-color 0.15s ease, background-color 0.15s ease",
+          }}
+        >
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              fontSize: "12.5px",
+              fontWeight: 600,
+            }}
+          >
+            <Icon name="upload" size={16} />
+            {uploading ? "Optimizando y subiendo a R2..." : "Seleccionar o arrastrar fotografía"}
+          </span>
+          <small style={{ fontSize: "11px", color: "var(--muted)" }}>
+            Formatos WebP, JPG, PNG o AVIF · Optimización automática
+          </small>
+        </button>
+      )}
+    </div>
+  );
+}
+
 function BannerLocationTabs({
   ubicacion,
   onChange,
@@ -667,8 +887,6 @@ export default function BannersManagementPage({
   // Estados de carga de imagen
   const [subiendoDesktop, setSubiendoDesktop] = useState(false);
   const [subiendoMobile, setSubiendoMobile] = useState(false);
-  const inputDesktopRef = useRef<HTMLInputElement>(null);
-  const inputMobileRef = useRef<HTMLInputElement>(null);
 
   // Modal de confirmación para eliminar
   const [bannerAEliminar, setBannerAEliminar] = useState<BannerAdminItem | null>(null);
@@ -805,7 +1023,7 @@ export default function BannersManagementPage({
     }
 
     if (!imagenDesktop.trim()) {
-      setErrorModal("Debes proporcionar una imagen panorámica para la versión de escritorio.");
+      setErrorModal("Debes subir una fotografía principal antes de guardar.");
       return;
     }
 
@@ -1613,128 +1831,37 @@ export default function BannersManagementPage({
                       marginBottom: "12px",
                     }}
                   >
-                    Fotografías del Slide (Cloudflare R2 / URL Externa)
+                    Fotografías del Slide (Cloudflare R2)
                   </span>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                    {/* Imagen Escritorio */}
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)" }}>
-                          {mediaGuide.desktopLabel}
-                        </span>
-                        <small style={{ color: "var(--muted)", fontSize: "11px" }}>
-                          {mediaGuide.desktopHint}
-                        </small>
-                      </div>
+                    <BannerImageUploadSlot
+                      label={mediaGuide.desktopLabel}
+                      hint={mediaGuide.desktopHint}
+                      value={imagenDesktop}
+                      aspectRatio={ubicacion === "promo_mitad" ? "1 / 1" : "21 / 9"}
+                      thumbWidth={ubicacion === "promo_mitad" ? "64px" : "112px"}
+                      uploading={subiendoDesktop}
+                      onSelectFile={(file) => {
+                        void handleSubirArchivo(file, "desktop");
+                      }}
+                    />
 
-                      <div style={{ display: "flex", gap: "10px" }}>
-                        <input
-                          type="text"
-                          required
-                          value={imagenDesktop}
-                          onChange={(e) => setImagenDesktop(e.target.value)}
-                          placeholder="Pega la URL de la imagen o sube un archivo..."
-                          style={{
-                            flex: 1,
-                            padding: "9px 12px",
-                            border: "1px solid var(--line)",
-                            borderRadius: "3px",
-                            fontSize: "12.5px",
-                            background: "var(--white)",
-                            color: "var(--ink)",
-                          }}
-                        />
-
-                        <input
-                          type="file"
-                          ref={inputDesktopRef}
-                          accept="image/webp,image/jpeg,image/png,image/avif"
-                          style={{ display: "none" }}
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) void handleSubirArchivo(file, "desktop");
-                          }}
-                        />
-
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          onClick={() => inputDesktopRef.current?.click()}
-                          disabled={subiendoDesktop}
-                          style={{
-                            whiteSpace: "nowrap",
-                            padding: "9px 14px",
-                            fontSize: "12px",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "6px",
-                          }}
-                        >
-                          <Icon name="upload" size={13} />
-                          {subiendoDesktop ? "Subiendo..." : "Cargar archivo"}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Imagen Móvil */}
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)" }}>
-                          Fotografía Vertical Móvil (Opcional)
-                        </span>
-                        <small style={{ color: "var(--muted)", fontSize: "11px" }}>
-                          {mediaGuide.mobileHint}
-                        </small>
-                      </div>
-
-                      <div style={{ display: "flex", gap: "10px" }}>
-                        <input
-                          type="text"
-                          value={imagenMobile}
-                          onChange={(e) => setImagenMobile(e.target.value)}
-                          placeholder="Opcional: URL de encuadre móvil vertical..."
-                          style={{
-                            flex: 1,
-                            padding: "9px 12px",
-                            border: "1px solid var(--line)",
-                            borderRadius: "3px",
-                            fontSize: "12.5px",
-                            background: "var(--white)",
-                            color: "var(--ink)",
-                          }}
-                        />
-
-                        <input
-                          type="file"
-                          ref={inputMobileRef}
-                          accept="image/webp,image/jpeg,image/png,image/avif"
-                          style={{ display: "none" }}
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) void handleSubirArchivo(file, "mobile");
-                          }}
-                        />
-
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          onClick={() => inputMobileRef.current?.click()}
-                          disabled={subiendoMobile}
-                          style={{
-                            whiteSpace: "nowrap",
-                            padding: "9px 14px",
-                            fontSize: "12px",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "6px",
-                          }}
-                        >
-                          <Icon name="upload" size={13} />
-                          {subiendoMobile ? "Subiendo..." : "Cargar archivo"}
-                        </button>
-                      </div>
-                    </div>
+                    {ubicacion === "hero_home" && (
+                      <BannerImageUploadSlot
+                        label="Fotografía Vertical Móvil (Opcional)"
+                        hint={mediaGuide.mobileHint}
+                        value={imagenMobile}
+                        aspectRatio="3 / 4"
+                        thumbWidth="48px"
+                        uploading={subiendoMobile}
+                        allowRemove
+                        onSelectFile={(file) => {
+                          void handleSubirArchivo(file, "mobile");
+                        }}
+                        onRemove={() => setImagenMobile("")}
+                      />
+                    )}
                   </div>
                 </div>
 
