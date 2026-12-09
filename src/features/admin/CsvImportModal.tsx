@@ -78,20 +78,25 @@ function CsvImportModalContent({
     if (esExcel) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        try {
-          const buffer = e.target?.result as ArrayBuffer;
-          const resultado = procesarBufferExcel(buffer, productos, marcas);
-
-          if (resultado.filas.length === 0) {
-            setErrorGlobal("El archivo Excel no contiene filas con fragancias o las cabeceras no coinciden con la plantilla.");
-            return;
-          }
-
-          setFilas(resultado.filas);
-          setPaso(2);
-        } catch (err: any) {
-          setErrorGlobal(err.message || "Error al procesar la hoja de cálculo de Excel.");
-        }
+        const buffer = e.target?.result as ArrayBuffer;
+        void procesarBufferExcel(buffer, productos, marcas)
+          .then((resultado) => {
+            if (resultado.filas.length === 0) {
+              setErrorGlobal(
+                "El archivo Excel no contiene filas con fragancias o las cabeceras no coinciden con la plantilla.",
+              );
+              return;
+            }
+            setFilas(resultado.filas);
+            setPaso(2);
+          })
+          .catch((err: unknown) => {
+            const msg =
+              err instanceof Error
+                ? err.message
+                : "Error al procesar la hoja de cálculo de Excel.";
+            setErrorGlobal(msg);
+          });
       };
       reader.onerror = () => {
         setErrorGlobal("Error al leer el archivo Excel desde el dispositivo.");

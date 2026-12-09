@@ -1,4 +1,3 @@
-import * as XLSX from "xlsx";
 import type { Gender, CommercialType } from "@/types/product";
 import type { MarcaItem, ProductoAdminItem } from "@/types/database";
 import { TAMANOS_FRASCO_ESTANDAR, type CampoPrecioFrasco } from "@/lib/frascos";
@@ -268,7 +267,8 @@ export function parsearLineasCsv(texto: string, delimitador: string): string[][]
 /**
  * Lee y convierte un ArrayBuffer de un archivo Excel (.xlsx o .xls) a una matriz de celdas.
  */
-export function parsearArchivoExcel(buffer: ArrayBuffer): string[][] {
+export async function parsearArchivoExcel(buffer: ArrayBuffer): Promise<string[][]> {
+  const XLSX = await import("xlsx");
   const data = new Uint8Array(buffer);
   const wb = XLSX.read(data, { type: "array" });
   if (!wb.SheetNames.length) return [];
@@ -564,12 +564,12 @@ export function procesarContenidoCsv(
 /**
  * Procesa y valida un archivo Excel (.xlsx o .xls) desde su buffer binario.
  */
-export function procesarBufferExcel(
+export async function procesarBufferExcel(
   buffer: ArrayBuffer,
   productosActuales: ProductoAdminItem[],
   marcasActuales: MarcaItem[],
 ) {
-  const matriz = parsearArchivoExcel(buffer);
+  const matriz = await parsearArchivoExcel(buffer);
   return procesarMatrizFilas(matriz, productosActuales, marcasActuales);
 }
 
