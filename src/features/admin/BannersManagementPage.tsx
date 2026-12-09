@@ -17,15 +17,716 @@ const BANNER_MEDIA_GUIDES: Record<
 > = {
   hero_home: {
     desktopLabel: "Fotografía Panorámica (Escritorio / Laptops) *",
-    desktopHint: "Recomendado: 1920 × 820 px (21:9, o 1440 × 680 px) · WebP o JPG",
+    desktopHint: "Recomendado: 1920 × 820 px (21:9, o 1440 × 680 px)",
     mobileHint: "Recomendado: 1080 × 1440 px (3:4 vertical). Si se omite, se adapta la de escritorio.",
   },
   promo_mitad: {
     desktopLabel: "Fotografía del Banner Intermedio *",
-    desktopHint: "Recomendado: 1200 × 1200 px (1:1 cuadrado) o 1080 × 1350 px (4:5) · WebP o JPG",
+    desktopHint: "Recomendado: 1200 × 1200 px (1:1 cuadrado) o 1080 × 1350 px (4:5)",
     mobileHint: "Opcional: el banner intermedio usa la foto principal en escritorio y móvil.",
   },
 };
+
+function getModalTitle(esEdicion: boolean, ubicacion: UbicacionBanner): string {
+  if (ubicacion === "promo_mitad") {
+    return esEdicion ? "Editar Banner Intermedio" : "Nuevo Banner Intermedio";
+  }
+  return esEdicion ? "Editar Diapositiva Hero" : "Nueva Diapositiva Hero";
+}
+
+interface BannerPreviewProps {
+  ubicacion: UbicacionBanner;
+  titulo: string;
+  subtitulo: string;
+  descripcion: string;
+  textoBoton: string;
+  imagenDesktop: string;
+  imagenMobile: string;
+}
+
+function PreviewImagePlaceholder() {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: "rgba(255, 255, 255, 0.35)",
+        fontSize: "11px",
+        letterSpacing: "0.1em",
+        textTransform: "uppercase",
+        textAlign: "center",
+        padding: "12px",
+      }}
+    >
+      [ Fotografía no seleccionada ]
+    </div>
+  );
+}
+
+function PromoSplitPreview({
+  titulo,
+  subtitulo,
+  descripcion,
+  textoBoton,
+  imagenDesktop,
+}: Readonly<Omit<BannerPreviewProps, "ubicacion" | "imagenMobile">>) {
+  const eyebrow = descripcion ? subtitulo : "";
+  const body = descripcion || subtitulo;
+
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        background: "var(--ink)",
+        color: "var(--white)",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+          justifyContent: "center",
+          padding: "24px 26px",
+        }}
+      >
+        {eyebrow && (
+          <p
+            style={{
+              margin: "0 0 8px 0",
+              color: "var(--gold)",
+              fontSize: "9px",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              fontWeight: 600,
+            }}
+          >
+            {eyebrow}
+          </p>
+        )}
+        <h4
+          style={{
+            margin: "0 0 10px 0",
+            fontFamily: "var(--serif)",
+            fontSize: "24px",
+            color: "#ffffff",
+            fontWeight: 500,
+            lineHeight: "1.05",
+          }}
+        >
+          {titulo || "Tu aroma habla antes que tú"}
+        </h4>
+        {body && (
+          <p
+            style={{
+              margin: "0 0 16px 0",
+              color: "#c8c4bb",
+              fontSize: "11px",
+              lineHeight: "1.55",
+            }}
+          >
+            {body}
+          </p>
+        )}
+        {textoBoton && (
+          <span
+            className="btn btn-outline"
+            style={{
+              minHeight: "34px",
+              padding: "0 14px",
+              fontSize: "10px",
+              color: "var(--gold-light)",
+              borderColor: "currentColor",
+              pointerEvents: "none",
+            }}
+          >
+            {textoBoton} →
+          </span>
+        )}
+      </div>
+
+      <div
+        style={{
+          position: "relative",
+          aspectRatio: "1 / 1",
+          overflow: "hidden",
+          background: "#161814",
+        }}
+      >
+        {imagenDesktop ? (
+          <img
+            src={imagenDesktop}
+            alt={titulo || "Preview banner intermedio"}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center",
+              display: "block",
+            }}
+          />
+        ) : (
+          <PreviewImagePlaceholder />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function HeroDesktopPreview({
+  titulo,
+  subtitulo,
+  descripcion,
+  textoBoton,
+  imagenDesktop,
+}: Readonly<Omit<BannerPreviewProps, "ubicacion" | "imagenMobile">>) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: "100%",
+        aspectRatio: "21 / 9",
+        background: "var(--ink)",
+        overflow: "hidden",
+      }}
+    >
+      {imagenDesktop ? (
+        <img
+          src={imagenDesktop}
+          alt={titulo || "Preview escritorio 21:9"}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center",
+          }}
+        />
+      ) : (
+        <PreviewImagePlaceholder />
+      )}
+
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 1,
+          background:
+            "linear-gradient(90deg, rgba(8,9,8,0.95) 0%, rgba(8,9,8,0.72) 40%, rgba(8,9,8,0.13) 72%)",
+          pointerEvents: "none",
+        }}
+      />
+
+      <div
+        style={{
+          position: "absolute",
+          zIndex: 2,
+          left: "6.5%",
+          top: "50%",
+          transform: "translateY(-50%)",
+          maxWidth: "46%",
+        }}
+      >
+        {subtitulo && (
+          <p
+            style={{
+              margin: "0 0 5px 0",
+              color: "var(--gold)",
+              fontSize: "9px",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              fontWeight: 600,
+            }}
+          >
+            {subtitulo}
+          </p>
+        )}
+        <h4
+          style={{
+            margin: "0 0 8px 0",
+            fontFamily: "var(--serif)",
+            fontSize: "18px",
+            color: "#ffffff",
+            fontWeight: 500,
+            lineHeight: "1.05",
+          }}
+        >
+          {titulo || "Título de la fragancia"}
+        </h4>
+        {descripcion && (
+          <p
+            style={{
+              margin: "0 0 12px 0",
+              color: "#d8d4cb",
+              fontSize: "10.5px",
+              lineHeight: "1.45",
+            }}
+          >
+            {descripcion}
+          </p>
+        )}
+        {textoBoton && (
+          <span
+            className="btn btn-gold"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              minHeight: "30px",
+              fontSize: "9.5px",
+              padding: "5px 12px",
+              pointerEvents: "none",
+            }}
+          >
+            {textoBoton} →
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function HeroMobilePreview({
+  titulo,
+  subtitulo,
+  descripcion,
+  textoBoton,
+  imagenDesktop,
+  imagenMobile,
+}: Readonly<Omit<BannerPreviewProps, "ubicacion">>) {
+  const imagenActiva = imagenMobile || imagenDesktop;
+
+  return (
+    <div style={{ background: "#141612", padding: "16px" }}>
+      <div
+        style={{
+          maxWidth: "240px",
+          margin: "0 auto",
+          position: "relative",
+          aspectRatio: "3 / 4",
+          borderRadius: "6px",
+          overflow: "hidden",
+          background: "var(--ink)",
+          boxShadow: "0 10px 28px rgba(0, 0, 0, 0.35)",
+        }}
+      >
+        {imagenActiva ? (
+          <img
+            src={imagenActiva}
+            alt={titulo || "Preview móvil 3:4"}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center",
+            }}
+          />
+        ) : (
+          <PreviewImagePlaceholder />
+        )}
+
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 1,
+            background:
+              "linear-gradient(0deg, rgba(8,9,8,0.92) 0%, rgba(8,9,8,0.45) 45%, transparent 75%)",
+            pointerEvents: "none",
+          }}
+        />
+
+        <div
+          style={{
+            position: "absolute",
+            zIndex: 2,
+            left: "14px",
+            right: "14px",
+            bottom: "16px",
+          }}
+        >
+          {subtitulo && (
+            <p
+              style={{
+                margin: "0 0 4px 0",
+                color: "var(--gold)",
+                fontSize: "7.5px",
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                fontWeight: 600,
+              }}
+            >
+              {subtitulo}
+            </p>
+          )}
+          <h4
+            style={{
+              margin: "0 0 6px 0",
+              fontFamily: "var(--serif)",
+              fontSize: "16px",
+              color: "#ffffff",
+              fontWeight: 500,
+              lineHeight: "1.08",
+            }}
+          >
+            {titulo || "Título de la fragancia"}
+          </h4>
+          {descripcion && (
+            <p
+              style={{
+                margin: "0 0 10px 0",
+                color: "#d8d4cb",
+                fontSize: "9px",
+                lineHeight: "1.4",
+              }}
+            >
+              {descripcion}
+            </p>
+          )}
+          {textoBoton && (
+            <span
+              className="btn btn-gold"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+                minHeight: "26px",
+                fontSize: "8.5px",
+                padding: "4px 10px",
+                pointerEvents: "none",
+              }}
+            >
+              {textoBoton} →
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BannerLivePreview(props: Readonly<BannerPreviewProps>) {
+  const [vistaPreview, setVistaPreview] = useState<"desktop" | "mobile">("desktop");
+  const esPromo = props.ubicacion === "promo_mitad";
+  const labelHeader = esPromo
+    ? "Previsualización en tiempo real (Banner Intermedio · 50/50 · 1:1)"
+    : "Previsualización en tiempo real (Portada 21:9)";
+
+  return (
+    <div
+      style={{
+        borderRadius: "4px",
+        border: "1px solid var(--line)",
+        overflow: "hidden",
+        background: "var(--ivory)",
+      }}
+    >
+      <div
+        style={{
+          padding: "8px 14px",
+          background: "rgba(10, 11, 10, 0.03)",
+          borderBottom: "1px solid var(--line)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          flexWrap: "wrap",
+        }}
+      >
+        <span
+          style={{
+            fontSize: "11px",
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: "var(--muted)",
+            fontWeight: 600,
+          }}
+        >
+          {labelHeader}
+        </span>
+
+        {!esPromo && (
+          <div className="brands-tabs">
+            <button
+              type="button"
+              className={`brands-tab-btn${vistaPreview === "desktop" ? " is-active" : ""}`}
+              style={{ padding: "4px 10px", fontSize: "11px" }}
+              onClick={() => setVistaPreview("desktop")}
+            >
+              Escritorio 21:9
+            </button>
+            <button
+              type="button"
+              className={`brands-tab-btn${vistaPreview === "mobile" ? " is-active" : ""}`}
+              style={{ padding: "4px 10px", fontSize: "11px" }}
+              onClick={() => setVistaPreview("mobile")}
+            >
+              Móvil 3:4
+            </button>
+          </div>
+        )}
+      </div>
+
+      {esPromo && (
+        <PromoSplitPreview
+          titulo={props.titulo}
+          subtitulo={props.subtitulo}
+          descripcion={props.descripcion}
+          textoBoton={props.textoBoton}
+          imagenDesktop={props.imagenDesktop}
+        />
+      )}
+
+      {!esPromo && vistaPreview === "desktop" && (
+        <HeroDesktopPreview
+          titulo={props.titulo}
+          subtitulo={props.subtitulo}
+          descripcion={props.descripcion}
+          textoBoton={props.textoBoton}
+          imagenDesktop={props.imagenDesktop}
+        />
+      )}
+
+      {!esPromo && vistaPreview === "mobile" && (
+        <HeroMobilePreview
+          titulo={props.titulo}
+          subtitulo={props.subtitulo}
+          descripcion={props.descripcion}
+          textoBoton={props.textoBoton}
+          imagenDesktop={props.imagenDesktop}
+          imagenMobile={props.imagenMobile}
+        />
+      )}
+    </div>
+  );
+}
+
+interface BannerImageUploadSlotProps {
+  label: string;
+  hint: string;
+  value: string;
+  aspectRatio: string;
+  thumbWidth: string;
+  uploading: boolean;
+  allowRemove?: boolean;
+  onSelectFile: (file: File) => void;
+  onRemove?: () => void;
+}
+
+function BannerImageStatusInfo({ value }: Readonly<{ value: string }>) {
+  const isStoredInR2 = value.startsWith("/api/images/");
+  if (isStoredInR2) {
+    const fileName = value.split("/").pop() || "Imagen cargada";
+    return (
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div style={{ fontSize: "12px", fontWeight: 600, color: "#166534" }}>
+          ✓ Fotografía lista
+        </div>
+        <div
+          style={{
+            fontSize: "11px",
+            color: "var(--muted)",
+            marginTop: "2px",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+          title={fileName}
+        >
+          {fileName}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minWidth: 0, flex: 1 }}>
+      <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--gold-deep)" }}>
+        Imagen de referencia
+      </div>
+      <div style={{ fontSize: "11px", color: "var(--muted)", marginTop: "2px" }}>
+        Reemplázala subiendo tu propia fotografía
+      </div>
+    </div>
+  );
+}
+
+function BannerImageUploadSlot({
+  label,
+  hint,
+  value,
+  aspectRatio,
+  thumbWidth,
+  uploading,
+  allowRemove = false,
+  onSelectFile,
+  onRemove,
+}: Readonly<BannerImageUploadSlotProps>) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const handleDropFile = (e: React.DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file && !uploading) {
+      onSelectFile(file);
+    }
+  };
+
+  return (
+    <div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "8px",
+          flexWrap: "wrap",
+          marginBottom: "6px",
+        }}
+      >
+        <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)" }}>
+          {label}
+        </span>
+        <small style={{ color: "var(--muted)", fontSize: "11px" }}>{hint}</small>
+      </div>
+
+      <input
+        type="file"
+        ref={inputRef}
+        accept="image/webp,image/jpeg,image/png,image/avif"
+        style={{ display: "none" }}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) onSelectFile(file);
+          e.target.value = "";
+        }}
+      />
+
+      {value ? (
+        <div
+          style={{
+            background: "var(--white)",
+            border: "1px solid var(--line)",
+            borderRadius: "4px",
+            padding: "10px 12px",
+            display: "flex",
+            alignItems: "center",
+            gap: "14px",
+          }}
+        >
+          <img
+            src={value}
+            alt={label}
+            style={{
+              width: thumbWidth,
+              aspectRatio,
+              objectFit: "cover",
+              objectPosition: "center",
+              borderRadius: "3px",
+              background: "var(--ink)",
+              flexShrink: 0,
+            }}
+          />
+
+          <BannerImageStatusInfo value={value} />
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => inputRef.current?.click()}
+              disabled={uploading}
+              style={{
+                whiteSpace: "nowrap",
+                minHeight: "34px",
+                padding: "6px 12px",
+                fontSize: "11.5px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              <Icon name="upload" size={13} />
+              {uploading ? "Subiendo..." : "Cambiar imagen"}
+            </button>
+
+            {allowRemove && onRemove && (
+              <button
+                type="button"
+                onClick={onRemove}
+                disabled={uploading}
+                aria-label="Quitar imagen móvil"
+                style={{
+                  background: "transparent",
+                  border: "1px solid var(--line)",
+                  borderRadius: "3px",
+                  padding: "6px 10px",
+                  fontSize: "11.5px",
+                  color: "var(--muted)",
+                  cursor: uploading ? "not-allowed" : "pointer",
+                }}
+              >
+                Quitar
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDropFile}
+          disabled={uploading}
+          style={{
+            width: "100%",
+            border: dragging ? "1.5px dashed var(--gold-deep)" : "1.5px dashed #cfc9ba",
+            background: dragging ? "rgba(215, 173, 87, 0.08)" : "var(--white)",
+            padding: "18px 16px",
+            borderRadius: "4px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "6px",
+            cursor: uploading ? "not-allowed" : "pointer",
+            color: "var(--ink)",
+            transition: "border-color 0.15s ease, background-color 0.15s ease",
+          }}
+        >
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              fontSize: "12.5px",
+              fontWeight: 600,
+            }}
+          >
+            <Icon name="upload" size={16} />
+            {uploading ? "Subiendo fotografía..." : "Seleccionar o arrastrar fotografía"}
+          </span>
+          <small style={{ fontSize: "11px", color: "var(--muted)" }}>
+            Acepta JPG, PNG o WebP · Se ajusta automáticamente
+          </small>
+        </button>
+      )}
+    </div>
+  );
+}
 
 function BannerLocationTabs({
   ubicacion,
@@ -186,8 +887,6 @@ export default function BannersManagementPage({
   // Estados de carga de imagen
   const [subiendoDesktop, setSubiendoDesktop] = useState(false);
   const [subiendoMobile, setSubiendoMobile] = useState(false);
-  const inputDesktopRef = useRef<HTMLInputElement>(null);
-  const inputMobileRef = useRef<HTMLInputElement>(null);
 
   // Modal de confirmación para eliminar
   const [bannerAEliminar, setBannerAEliminar] = useState<BannerAdminItem | null>(null);
@@ -306,7 +1005,7 @@ export default function BannersManagementPage({
       } else {
         setImagenMobile(data.url);
       }
-      onMostrarToast("✓ Fotografía cargada exitosamente a R2.");
+      onMostrarToast("✓ Fotografía cargada correctamente.");
     } catch (err: any) {
       setErrorModal(err.message || "Error al subir la fotografía.");
     } finally {
@@ -324,7 +1023,7 @@ export default function BannersManagementPage({
     }
 
     if (!imagenDesktop.trim()) {
-      setErrorModal("Debes proporcionar una imagen panorámica para la versión de escritorio.");
+      setErrorModal("Debes subir una fotografía principal antes de guardar.");
       return;
     }
 
@@ -572,6 +1271,7 @@ export default function BannersManagementPage({
             const realIndex = banners.findIndex((item) => item.id === b.id);
             const esPrimera = realIndex <= 0;
             const esUltima = realIndex >= banners.length - 1;
+            const esPromo = ubicacion === "promo_mitad";
 
             return (
               <div
@@ -583,7 +1283,7 @@ export default function BannersManagementPage({
                   boxShadow: "0 4px 18px rgba(10, 11, 10, 0.04)",
                   overflow: "hidden",
                   display: "grid",
-                  gridTemplateColumns: "340px 1fr auto",
+                  gridTemplateColumns: esPromo ? "180px 1fr auto" : "360px 1fr auto",
                   gap: "24px",
                   alignItems: "center",
                   padding: "20px",
@@ -595,7 +1295,7 @@ export default function BannersManagementPage({
                 <div
                   style={{
                     position: "relative",
-                    aspectRatio: "16 / 9",
+                    aspectRatio: esPromo ? "1 / 1" : "21 / 9",
                     borderRadius: "3px",
                     overflow: "hidden",
                     background: "var(--ink)",
@@ -609,6 +1309,7 @@ export default function BannersManagementPage({
                       width: "100%",
                       height: "100%",
                       objectFit: "cover",
+                      objectPosition: "center",
                     }}
                   />
 
@@ -953,7 +1654,7 @@ export default function BannersManagementPage({
                     fontWeight: 400,
                   }}
                 >
-                  {bannerEnEdicion ? "Editar Diapositiva Hero" : "Nueva Diapositiva Hero"}
+                  {getModalTitle(Boolean(bannerEnEdicion), ubicacion)}
                 </h3>
               </div>
               <button
@@ -992,137 +1693,15 @@ export default function BannersManagementPage({
                 )}
 
                 {/* Previsualización en vivo */}
-                <div
-                  style={{
-                    borderRadius: "4px",
-                    border: "1px solid var(--line)",
-                    overflow: "hidden",
-                    background: "var(--ivory)",
-                  }}
-                >
-                  <div
-                    style={{
-                      padding: "10px 14px",
-                      background: "rgba(10, 11, 10, 0.03)",
-                      borderBottom: "1px solid var(--line)",
-                      fontSize: "11px",
-                      letterSpacing: "0.1em",
-                      textTransform: "uppercase",
-                      color: "var(--muted)",
-                      fontWeight: 600,
-                    }}
-                  >
-                    Previsualización en tiempo real (Portada)
-                  </div>
-                  <div
-                    style={{
-                      position: "relative",
-                      aspectRatio: "21 / 9",
-                      background: "var(--ink)",
-                      overflow: "hidden",
-                      display: "flex",
-                      alignItems: "center",
-                      padding: "24px 30px",
-                    }}
-                  >
-                    {imagenDesktop ? (
-                      <img
-                        src={imagenDesktop}
-                        alt="Preview"
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          filter: "brightness(0.9)",
-                        }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "rgba(255, 255, 255, 0.3)",
-                          fontSize: "12px",
-                          letterSpacing: "0.1em",
-                          textTransform: "uppercase",
-                        }}
-                      >
-                        [ Fotografía no seleccionada ]
-                      </div>
-                    )}
-
-                    {/* Sombra degradada idéntica a la home */}
-                    <div
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        background: "linear-gradient(to right, rgba(5,6,5,0.85) 0%, rgba(5,6,5,0.4) 60%, transparent 100%)",
-                      }}
-                    />
-
-                    {/* Contenido en vivo */}
-                    <div style={{ position: "relative", zIndex: 2, maxWidth: "440px" }}>
-                      {subtitulo && (
-                        <p
-                          style={{
-                            margin: "0 0 6px 0",
-                            color: "var(--gold)",
-                            fontSize: "10px",
-                            letterSpacing: "0.2em",
-                            textTransform: "uppercase",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {subtitulo}
-                        </p>
-                      )}
-                      <h4
-                        style={{
-                          margin: "0 0 8px 0",
-                          fontFamily: "var(--serif)",
-                          fontSize: "22px",
-                          color: "#ffffff",
-                          fontWeight: 400,
-                          lineHeight: "1.2",
-                        }}
-                      >
-                        {titulo || "Título de la fragancia"}
-                      </h4>
-                      {descripcion && (
-                        <p
-                          style={{
-                            margin: "0 0 14px 0",
-                            color: "rgba(255, 255, 255, 0.82)",
-                            fontSize: "11.5px",
-                            lineHeight: "1.5",
-                          }}
-                        >
-                          {descripcion}
-                        </p>
-                      )}
-                      {textoBoton && (
-                        <span
-                          className="btn btn-gold"
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "6px",
-                            fontSize: "11px",
-                            padding: "6px 14px",
-                            pointerEvents: "none",
-                          }}
-                        >
-                          {textoBoton} →
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                <BannerLivePreview
+                  ubicacion={ubicacion}
+                  titulo={titulo}
+                  subtitulo={subtitulo}
+                  descripcion={descripcion}
+                  textoBoton={textoBoton}
+                  imagenDesktop={imagenDesktop}
+                  imagenMobile={imagenMobile}
+                />
 
                 {/* Bloque 1: Textos Editoriales */}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
@@ -1213,7 +1792,7 @@ export default function BannersManagementPage({
 
                   <label style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                     <span style={{ fontSize: "11px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ink)" }}>
-                      Enlace de Destino (URL)
+                      Sección de destino
                     </span>
                     <input
                       type="text"
@@ -1252,128 +1831,37 @@ export default function BannersManagementPage({
                       marginBottom: "12px",
                     }}
                   >
-                    Fotografías del Slide (Cloudflare R2 / URL Externa)
+                    Fotografías de la Diapositiva
                   </span>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                    {/* Imagen Escritorio */}
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)" }}>
-                          {mediaGuide.desktopLabel}
-                        </span>
-                        <small style={{ color: "var(--muted)", fontSize: "11px" }}>
-                          {mediaGuide.desktopHint}
-                        </small>
-                      </div>
+                    <BannerImageUploadSlot
+                      label={mediaGuide.desktopLabel}
+                      hint={mediaGuide.desktopHint}
+                      value={imagenDesktop}
+                      aspectRatio={ubicacion === "promo_mitad" ? "1 / 1" : "21 / 9"}
+                      thumbWidth={ubicacion === "promo_mitad" ? "64px" : "112px"}
+                      uploading={subiendoDesktop}
+                      onSelectFile={(file) => {
+                        void handleSubirArchivo(file, "desktop");
+                      }}
+                    />
 
-                      <div style={{ display: "flex", gap: "10px" }}>
-                        <input
-                          type="text"
-                          required
-                          value={imagenDesktop}
-                          onChange={(e) => setImagenDesktop(e.target.value)}
-                          placeholder="Pega la URL de la imagen o sube un archivo..."
-                          style={{
-                            flex: 1,
-                            padding: "9px 12px",
-                            border: "1px solid var(--line)",
-                            borderRadius: "3px",
-                            fontSize: "12.5px",
-                            background: "var(--white)",
-                            color: "var(--ink)",
-                          }}
-                        />
-
-                        <input
-                          type="file"
-                          ref={inputDesktopRef}
-                          accept="image/webp,image/jpeg,image/png,image/avif"
-                          style={{ display: "none" }}
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) void handleSubirArchivo(file, "desktop");
-                          }}
-                        />
-
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          onClick={() => inputDesktopRef.current?.click()}
-                          disabled={subiendoDesktop}
-                          style={{
-                            whiteSpace: "nowrap",
-                            padding: "9px 14px",
-                            fontSize: "12px",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "6px",
-                          }}
-                        >
-                          <Icon name="upload" size={13} />
-                          {subiendoDesktop ? "Subiendo..." : "Cargar archivo"}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Imagen Móvil */}
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--ink)" }}>
-                          Fotografía Vertical Móvil (Opcional)
-                        </span>
-                        <small style={{ color: "var(--muted)", fontSize: "11px" }}>
-                          {mediaGuide.mobileHint}
-                        </small>
-                      </div>
-
-                      <div style={{ display: "flex", gap: "10px" }}>
-                        <input
-                          type="text"
-                          value={imagenMobile}
-                          onChange={(e) => setImagenMobile(e.target.value)}
-                          placeholder="Opcional: URL de encuadre móvil vertical..."
-                          style={{
-                            flex: 1,
-                            padding: "9px 12px",
-                            border: "1px solid var(--line)",
-                            borderRadius: "3px",
-                            fontSize: "12.5px",
-                            background: "var(--white)",
-                            color: "var(--ink)",
-                          }}
-                        />
-
-                        <input
-                          type="file"
-                          ref={inputMobileRef}
-                          accept="image/webp,image/jpeg,image/png,image/avif"
-                          style={{ display: "none" }}
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) void handleSubirArchivo(file, "mobile");
-                          }}
-                        />
-
-                        <button
-                          type="button"
-                          className="btn btn-outline"
-                          onClick={() => inputMobileRef.current?.click()}
-                          disabled={subiendoMobile}
-                          style={{
-                            whiteSpace: "nowrap",
-                            padding: "9px 14px",
-                            fontSize: "12px",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "6px",
-                          }}
-                        >
-                          <Icon name="upload" size={13} />
-                          {subiendoMobile ? "Subiendo..." : "Cargar archivo"}
-                        </button>
-                      </div>
-                    </div>
+                    {ubicacion === "hero_home" && (
+                      <BannerImageUploadSlot
+                        label="Fotografía Vertical Móvil (Opcional)"
+                        hint={mediaGuide.mobileHint}
+                        value={imagenMobile}
+                        aspectRatio="3 / 4"
+                        thumbWidth="48px"
+                        uploading={subiendoMobile}
+                        allowRemove
+                        onSelectFile={(file) => {
+                          void handleSubirArchivo(file, "mobile");
+                        }}
+                        onRemove={() => setImagenMobile("")}
+                      />
+                    )}
                   </div>
                 </div>
 
