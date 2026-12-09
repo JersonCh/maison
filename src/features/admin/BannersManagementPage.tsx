@@ -17,12 +17,12 @@ const BANNER_MEDIA_GUIDES: Record<
 > = {
   hero_home: {
     desktopLabel: "Fotografía Panorámica (Escritorio / Laptops) *",
-    desktopHint: "Recomendado: 1920 × 820 px (21:9, o 1440 × 680 px) · WebP o JPG",
+    desktopHint: "Recomendado: 1920 × 820 px (21:9, o 1440 × 680 px)",
     mobileHint: "Recomendado: 1080 × 1440 px (3:4 vertical). Si se omite, se adapta la de escritorio.",
   },
   promo_mitad: {
     desktopLabel: "Fotografía del Banner Intermedio *",
-    desktopHint: "Recomendado: 1200 × 1200 px (1:1 cuadrado) o 1080 × 1350 px (4:5) · WebP o JPG",
+    desktopHint: "Recomendado: 1200 × 1200 px (1:1 cuadrado) o 1080 × 1350 px (4:5)",
     mobileHint: "Opcional: el banner intermedio usa la foto principal en escritorio y móvil.",
   },
 };
@@ -523,11 +523,11 @@ interface BannerImageUploadSlotProps {
 function BannerImageStatusInfo({ value }: Readonly<{ value: string }>) {
   const isStoredInR2 = value.startsWith("/api/images/");
   if (isStoredInR2) {
-    const fileName = value.split("/").pop() || "imagen.webp";
+    const fileName = value.split("/").pop() || "Imagen cargada";
     return (
       <div style={{ minWidth: 0, flex: 1 }}>
         <div style={{ fontSize: "12px", fontWeight: 600, color: "#166534" }}>
-          ✓ Guardada en Cloudflare R2
+          ✓ Fotografía lista
         </div>
         <div
           style={{
@@ -549,10 +549,10 @@ function BannerImageStatusInfo({ value }: Readonly<{ value: string }>) {
   return (
     <div style={{ minWidth: 0, flex: 1 }}>
       <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--gold-deep)" }}>
-        Imagen externa temporal
+        Imagen de referencia
       </div>
       <div style={{ fontSize: "11px", color: "var(--muted)", marginTop: "2px" }}>
-        Sube un archivo para alojarla en R2
+        Reemplázala subiendo tu propia fotografía
       </div>
     </div>
   );
@@ -717,10 +717,10 @@ function BannerImageUploadSlot({
             }}
           >
             <Icon name="upload" size={16} />
-            {uploading ? "Optimizando y subiendo a R2..." : "Seleccionar o arrastrar fotografía"}
+            {uploading ? "Subiendo fotografía..." : "Seleccionar o arrastrar fotografía"}
           </span>
           <small style={{ fontSize: "11px", color: "var(--muted)" }}>
-            Formatos WebP, JPG, PNG o AVIF · Optimización automática
+            Acepta JPG, PNG o WebP · Se ajusta automáticamente
           </small>
         </button>
       )}
@@ -1005,7 +1005,7 @@ export default function BannersManagementPage({
       } else {
         setImagenMobile(data.url);
       }
-      onMostrarToast("✓ Fotografía cargada exitosamente a R2.");
+      onMostrarToast("✓ Fotografía cargada correctamente.");
     } catch (err: any) {
       setErrorModal(err.message || "Error al subir la fotografía.");
     } finally {
@@ -1792,7 +1792,7 @@ export default function BannersManagementPage({
 
                   <label style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                     <span style={{ fontSize: "11px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ink)" }}>
-                      Enlace de Destino (URL)
+                      Sección de destino
                     </span>
                     <input
                       type="text"
@@ -1831,7 +1831,7 @@ export default function BannersManagementPage({
                       marginBottom: "12px",
                     }}
                   >
-                    Fotografías del Slide (Cloudflare R2)
+                    Fotografías de la Diapositiva
                   </span>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
