@@ -13,16 +13,26 @@ interface Props {
 
 const { currentPath = "/", currentGender = "" } = Astro.props;
 
-const navItems = [
-    { label: "Inicio", href: "/" },
-    { label: "Perfumes", href: "/perfumes" },
-    { label: "Cosméticos", href: "/cosmeticos" },
+const perfumeGenders = [
+    { label: "Ver todos", href: "/perfumes", gender: "" },
     { label: "Hombre", href: "/perfumes?genero=Hombre", gender: "Hombre" },
     { label: "Mujer", href: "/perfumes?genero=Mujer", gender: "Mujer" },
     { label: "Unisex", href: "/perfumes?genero=Unisex", gender: "Unisex" },
-    { label: "Nosotros", href: "/nosotros" },
-    { label: "Contacto", href: "/contacto" },
 ];
+
+const perfumeCollections = [
+    { label: "Diseñador", href: "/perfumes?tipo=disenador" },
+    { label: "Árabes", href: "/perfumes?tipo=arabe" },
+    { label: "Nichos", href: "/perfumes?tipo=nicho" },
+    { label: "Decants", href: "/perfumes?formato=decant" },
+    { label: "Testers", href: "/perfumes?formato=tester" },
+];
+
+const isHomeActive = !currentGender && currentPath === "/";
+const isPerfumesActive = Boolean(currentGender) || currentPath.startsWith("/perfumes");
+const isCosmeticsActive = !currentGender && currentPath.startsWith("/cosmeticos");
+const isAboutActive = currentPath === "/nosotros";
+const isContactActive = currentPath === "/contacto";
 ---
 
 <header class="site-header">
@@ -39,20 +49,49 @@ const navItems = [
         />
     </a>
 
-    <nav>
-        {navItems.map((item) => {
-            const isActive = item.gender
-                ? currentGender?.toLowerCase() === item.gender.toLowerCase()
-                : !currentGender &&
-                  (currentPath === item.href ||
-                      (item.href === "/cosmeticos" &&
-                          currentPath.startsWith("/cosmeticos")));
-            return (
-                <a href={item.href} class={isActive ? "active" : ""}>
-                    {item.label}
-                </a>
-            );
-        })}
+    <nav aria-label="Navegación principal">
+        <a href="/" class={isHomeActive ? "active" : ""}>Inicio</a>
+
+        <div class="nav-dropdown">
+            <a
+                href="/perfumes"
+                class={isPerfumesActive ? "nav-dropdown-trigger active" : "nav-dropdown-trigger"}
+            >
+                Perfumes <span class="nav-chevron" aria-hidden="true">▾</span>
+            </a>
+
+            <div class="nav-dropdown-menu">
+                <div class="nav-dropdown-col">
+                    <p class="nav-dropdown-title">Por género</p>
+                    {perfumeGenders.map((item) => {
+                        const isItemActive = item.gender
+                            ? currentGender.toLowerCase() === item.gender.toLowerCase()
+                            : !currentGender && currentPath === "/perfumes";
+                        return (
+                            <a
+                                href={item.href}
+                                class={isItemActive ? "nav-dropdown-link active" : "nav-dropdown-link"}
+                            >
+                                {item.label}
+                            </a>
+                        );
+                    })}
+                </div>
+
+                <div class="nav-dropdown-col">
+                    <p class="nav-dropdown-title">Por colección</p>
+                    {perfumeCollections.map((item) => (
+                        <a href={item.href} class="nav-dropdown-link">
+                            {item.label}
+                        </a>
+                    ))}
+                </div>
+            </div>
+        </div>
+
+        <a href="/cosmeticos" class={isCosmeticsActive ? "active" : ""}>Cosméticos</a>
+        <a href="/nosotros" class={isAboutActive ? "active" : ""}>Nosotros</a>
+        <a href="/contacto" class={isContactActive ? "active" : ""}>Contacto</a>
     </nav>
 
     <div class="header-actions">
