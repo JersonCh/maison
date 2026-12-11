@@ -18,9 +18,9 @@ export const heroImage =
     "https://images.unsplash.com/photo-1594036436267-2750a8ab2ae2?auto=format&fit=crop&w=1800&q=90";
 
 export const categoryImages: Record<Gender, string> = {
-    Hombre: "https://images.unsplash.com/photo-1705936118918-870095881e61?auto=format&fit=crop&w=900&q=85",
-    Mujer: "https://images.unsplash.com/photo-1630573133526-8d090e0269af?auto=format&fit=crop&w=900&q=85",
-    Unisex: "https://images.unsplash.com/photo-1672848700906-2b8ca62639e4?auto=format&fit=crop&w=900&q=85",
+    Hombre: "/assets/categories/genero-hombre.webp",
+    Mujer: "/assets/categories/genero-mujer.webp",
+    Unisex: "/assets/categories/genero-unisex.webp",
 };
 
 const createProduct = (
