@@ -99,6 +99,37 @@
   .mobile-drawer-link:hover {
     color: var(--gold-deep);
   }
+  .mobile-drawer-group {
+    margin-top: 20px;
+  }
+  .mobile-drawer-heading {
+    margin: 0 0 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+  .mobile-drawer-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 0 6px;
+  }
+  .mobile-drawer-chip {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--ivory);
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .mobile-drawer-chip:hover {
+    border-color: var(--gold-deep);
+    color: var(--gold-deep);
+  }
 }
 
 /* Botón flotante global de WhatsApp (solo vistas públicas) */
@@ -174,7 +205,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .whatsapp-float-btn,
-  .whatsapp-float-tooltip {
+  .whatsapp-float-tooltip,
+  .mobile-drawer-chip {
     transition: none;
   }
 

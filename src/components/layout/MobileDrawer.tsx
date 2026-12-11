@@ -6,17 +6,26 @@ import {
 } from "@/features/cart/cartStore";
 import Icon from "@/components/ui/Icon";
 
-const navLinks = [
-    { label: "Inicio", href: "/" },
-    { label: "Perfumes", href: "/perfumes" },
-    { label: "Cosméticos", href: "/cosmeticos" },
+const perfumeLinks = [
+    { label: "Ver todos los perfumes", href: "/perfumes" },
     { label: "Hombre", href: "/perfumes?genero=Hombre" },
     { label: "Mujer", href: "/perfumes?genero=Mujer" },
     { label: "Unisex", href: "/perfumes?genero=Unisex" },
+];
+
+const collectionChips = [
+    { label: "Diseñador", href: "/perfumes?tipo=disenador" },
+    { label: "Árabes", href: "/perfumes?tipo=arabe" },
+    { label: "Nichos", href: "/perfumes?tipo=nicho" },
+    { label: "Decants", href: "/perfumes?formato=decant" },
+    { label: "Testers", href: "/perfumes?formato=tester" },
+];
+
+const maisonLinks = [
     { label: "Nosotros", href: "/nosotros" },
-    { label: "Contacto", href: "/contacto" },
-    { label: "Preguntas frecuentes", href: "/faq" },
     { label: "Envíos y pagos", href: "/envios" },
+    { label: "Preguntas frecuentes", href: "/faq" },
+    { label: "Contacto", href: "/contacto" },
     { label: "Acceso administrativo", href: "/admin" },
 ];
 
@@ -37,17 +46,69 @@ export default function MobileDrawer() {
                         <Icon name="close" />
                     </button>
                 </div>
-                {navLinks.map((item) => (
+
+                <a
+                    href="/"
+                    onClick={closeMobileMenu}
+                    className="mobile-drawer-link"
+                >
+                    Inicio
+                    <Icon name="arrow" />
+                </a>
+
+                <div className="mobile-drawer-group">
+                    <p className="mobile-drawer-heading">Perfumería</p>
+                    {perfumeLinks.map((item) => (
+                        <a
+                            key={item.href}
+                            href={item.href}
+                            onClick={closeMobileMenu}
+                            className="mobile-drawer-link"
+                        >
+                            {item.label}
+                            <Icon name="arrow" />
+                        </a>
+                    ))}
+                    <div className="mobile-drawer-chips">
+                        {collectionChips.map((chip) => (
+                            <a
+                                key={chip.href}
+                                href={chip.href}
+                                onClick={closeMobileMenu}
+                                className="mobile-drawer-chip"
+                            >
+                                {chip.label}
+                            </a>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="mobile-drawer-group">
+                    <p className="mobile-drawer-heading">Cosméticos</p>
                     <a
-                        key={item.label}
-                        href={item.href}
+                        href="/cosmeticos"
                         onClick={closeMobileMenu}
                         className="mobile-drawer-link"
                     >
-                        {item.label}
+                        Ver cosméticos
                         <Icon name="arrow" />
                     </a>
-                ))}
+                </div>
+
+                <div className="mobile-drawer-group">
+                    <p className="mobile-drawer-heading">La Maison</p>
+                    {maisonLinks.map((item) => (
+                        <a
+                            key={item.href}
+                            href={item.href}
+                            onClick={closeMobileMenu}
+                            className="mobile-drawer-link"
+                        >
+                            {item.label}
+                            <Icon name="arrow" />
+                        </a>
+                    ))}
+                </div>
             </div>
 
             {isOpen && (
